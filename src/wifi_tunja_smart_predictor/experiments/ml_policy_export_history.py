@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import csv
+import hashlib
+import hmac
 import io
 import json
 import re
@@ -13,6 +15,8 @@ from pathlib import Path
 from typing import Any
 
 HISTORY_SCHEMA_VERSION = 1
+STORE_SCHEMA_VERSION = 2
+SUMMARY_SNAPSHOT_SCHEMA_VERSION = "1.0"
 INTEGRITY_REPORT_SCHEMA_VERSION = "1.0"
 HISTORY_RECORD_FIELDS = {
     "verification_id",
@@ -27,6 +31,15 @@ HISTORY_RECORD_FIELDS = {
 _RESULTS = {"VALID", "INVALID", "UNSUPPORTED"}
 _RESULT_ORDER = ("VALID", "INVALID", "UNSUPPORTED")
 _FORMATS = {"json", "csv", "unsupported"}
+_SNAPSHOT_SUMMARY_FIELDS = {
+    "history_schema_version",
+    "filters",
+    "total_records",
+    "result_counts",
+    "format_counts",
+    "missing_format_count",
+    "date_range_utc",
+}
 SUMMARY_CSV_FIELDS = (
     "row_type",
     "history_schema_version",
@@ -175,7 +188,8 @@ def _open_store(path: str | Path, *, create: bool) -> sqlite3.Connection:
                 "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
             )
         }
-        if version == 0 and not tables and create:
+        new_store = version == 0 and not tables and create
+        if new_store:
             connection.execute("""CREATE TABLE verification_history (
                     verification_id TEXT PRIMARY KEY,
                     timestamp_utc TEXT NOT NULL,
@@ -189,11 +203,13 @@ def _open_store(path: str | Path, *, create: bool) -> sqlite3.Connection:
             connection.execute(
                 "CREATE INDEX idx_verification_history_time ON verification_history(timestamp_utc, verification_id)"
             )
-            connection.execute(f"PRAGMA user_version = {HISTORY_SCHEMA_VERSION}")
-            connection.commit()
             tables = {"verification_history"}
+            connection.execute(f"PRAGMA user_version = {HISTORY_SCHEMA_VERSION}")
             version = HISTORY_SCHEMA_VERSION
-        if version != HISTORY_SCHEMA_VERSION or "verification_history" not in tables:
+        if (
+            version not in {HISTORY_SCHEMA_VERSION, STORE_SCHEMA_VERSION}
+            or "verification_history" not in tables
+        ):
             raise VerificationHistoryError(
                 f"Unsupported or incomplete verification history store (schema {version})."
             )
@@ -202,6 +218,16 @@ def _open_store(path: str | Path, *, create: bool) -> sqlite3.Connection:
         )
         if actual != _COLUMNS:
             raise VerificationHistoryError("Verification history table structure is unsupported.")
+        if create and version == HISTORY_SCHEMA_VERSION:
+            _create_snapshot_schema(connection)
+            connection.execute(f"PRAGMA user_version = {STORE_SCHEMA_VERSION}")
+            connection.commit()
+        elif new_store:
+            _create_snapshot_schema(connection)
+            connection.execute(f"PRAGMA user_version = {STORE_SCHEMA_VERSION}")
+            connection.commit()
+        elif version == STORE_SCHEMA_VERSION:
+            _validate_snapshot_schema(connection)
         return connection
     except VerificationHistoryError:
         if "connection" in locals():
@@ -211,6 +237,45 @@ def _open_store(path: str | Path, *, create: bool) -> sqlite3.Connection:
         if "connection" in locals():
             connection.close()
         raise VerificationHistoryError(f"Cannot open verification history store: {exc}") from exc
+
+
+def _create_snapshot_schema(connection: sqlite3.Connection) -> None:
+    connection.execute("""CREATE TABLE IF NOT EXISTS verification_summary_snapshots (
+        snapshot_id TEXT PRIMARY KEY,
+        created_at_utc TEXT NOT NULL,
+        schema_version TEXT NOT NULL,
+        filters_json TEXT NOT NULL,
+        summary_json TEXT NOT NULL,
+        digest_sha256 TEXT NOT NULL
+    )""")
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_summary_snapshots_time "
+        "ON verification_summary_snapshots(created_at_utc, snapshot_id)"
+    )
+    connection.execute("""CREATE TRIGGER IF NOT EXISTS immutable_summary_snapshot_update
+        BEFORE UPDATE ON verification_summary_snapshots
+        BEGIN SELECT RAISE(ABORT, 'verification summary snapshots are immutable'); END""")
+    connection.execute("""CREATE TRIGGER IF NOT EXISTS immutable_summary_snapshot_delete
+        BEFORE DELETE ON verification_summary_snapshots
+        BEGIN SELECT RAISE(ABORT, 'verification summary snapshots are immutable'); END""")
+
+
+def _validate_snapshot_schema(connection: sqlite3.Connection) -> None:
+    expected = (
+        "snapshot_id",
+        "created_at_utc",
+        "schema_version",
+        "filters_json",
+        "summary_json",
+        "digest_sha256",
+    )
+    actual = tuple(
+        row[1] for row in connection.execute("PRAGMA table_info(verification_summary_snapshots)")
+    )
+    if actual != expected:
+        raise VerificationHistoryError(
+            "Verification summary snapshot table structure is unsupported."
+        )
 
 
 def save_verification_history(path: str | Path, record: dict[str, Any]) -> None:
@@ -341,6 +406,265 @@ def summarize_verification_history(
         "format_counts": {export_format: count for export_format, count in format_rows},
         "missing_format_count": missing_format or 0,
         "date_range_utc": {"from": earliest, "to": latest} if total else None,
+    }
+
+
+def _canonical_snapshot_payload(payload: dict[str, Any]) -> str:
+    """Return the documented canonical UTF-8 JSON representation for snapshot digests."""
+    return json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+    )
+
+
+def _snapshot_digest(payload: dict[str, Any]) -> str:
+    return hashlib.sha256(_canonical_snapshot_payload(payload).encode("utf-8")).hexdigest()
+
+
+def _validate_snapshot_summary(summary: Any, filters: Any) -> None:
+    if not isinstance(summary, dict) or set(summary) != _SNAPSHOT_SUMMARY_FIELDS:
+        raise VerificationHistoryError("Snapshot summary has malformed or unsupported fields.")
+    if summary.get("history_schema_version") != HISTORY_SCHEMA_VERSION:
+        raise VerificationHistoryError("Snapshot contains an unsupported history schema version.")
+    if not isinstance(filters, dict) or set(filters) != {"result", "from_utc", "to_utc"}:
+        raise VerificationHistoryError("Snapshot filters are malformed.")
+    if summary.get("filters") != filters:
+        raise VerificationHistoryError("Snapshot filters do not match the summary scope.")
+    result = filters["result"]
+    if result is not None and result not in _RESULTS:
+        raise VerificationHistoryError("Snapshot result filter is unsupported.")
+    for field in ("from_utc", "to_utc"):
+        value = filters[field]
+        if value is not None and _timestamp(value, field) != value:
+            raise VerificationHistoryError("Snapshot filters are not normalized UTC values.")
+    if filters["from_utc"] and filters["to_utc"] and filters["from_utc"] > filters["to_utc"]:
+        raise VerificationHistoryError("Snapshot date filter range is invalid.")
+    total = summary.get("total_records")
+    missing = summary.get("missing_format_count")
+    if not isinstance(total, int) or isinstance(total, bool) or total < 0:
+        raise VerificationHistoryError("Snapshot total_records is invalid.")
+    if not isinstance(missing, int) or isinstance(missing, bool) or missing < 0:
+        raise VerificationHistoryError("Snapshot missing_format_count is invalid.")
+    counts = summary.get("result_counts")
+    if not isinstance(counts, dict) or set(counts) != set(_RESULT_ORDER):
+        raise VerificationHistoryError("Snapshot result counts are malformed.")
+    if any(
+        not isinstance(value, int) or isinstance(value, bool) or value < 0
+        for value in counts.values()
+    ):
+        raise VerificationHistoryError("Snapshot result counts are invalid.")
+    if sum(counts.values()) != total:
+        raise VerificationHistoryError("Snapshot result counts do not match total_records.")
+    formats = summary.get("format_counts")
+    if not isinstance(formats, dict) or any(key not in _FORMATS for key in formats):
+        raise VerificationHistoryError("Snapshot format counts are malformed.")
+    if any(
+        not isinstance(value, int) or isinstance(value, bool) or value < 0
+        for value in formats.values()
+    ):
+        raise VerificationHistoryError("Snapshot format counts are invalid.")
+    if sum(formats.values()) + missing != total:
+        raise VerificationHistoryError("Snapshot format counts do not match total_records.")
+    date_range = summary.get("date_range_utc")
+    if total == 0:
+        if date_range is not None:
+            raise VerificationHistoryError("Empty snapshot must have no date range.")
+    elif not isinstance(date_range, dict) or set(date_range) != {"from", "to"}:
+        raise VerificationHistoryError("Snapshot date range is malformed.")
+    elif (
+        _timestamp(date_range["from"]) != date_range["from"]
+        or _timestamp(date_range["to"]) != date_range["to"]
+        or date_range["from"] > date_range["to"]
+    ):
+        raise VerificationHistoryError("Snapshot date range is invalid.")
+
+
+def _snapshot_from_row(row: tuple[Any, ...]) -> dict[str, Any]:
+    snapshot_id, created_at, schema_version, filters_raw, summary_raw, digest = row
+    if schema_version != SUMMARY_SNAPSHOT_SCHEMA_VERSION:
+        raise VerificationHistoryError(f"Unsupported snapshot schema version: {schema_version}")
+    try:
+        filters = json.loads(filters_raw)
+        summary = json.loads(summary_raw)
+    except (TypeError, json.JSONDecodeError) as exc:
+        raise VerificationHistoryError(f"Snapshot {snapshot_id} contains malformed JSON.") from exc
+    try:
+        if not isinstance(snapshot_id, str) or not snapshot_id:
+            raise VerificationHistoryError("Snapshot ID is malformed.")
+        if _timestamp(created_at) != created_at:
+            raise VerificationHistoryError("Snapshot timestamp is not normalized UTC.")
+        _validate_snapshot_summary(summary, filters)
+        payload = {
+            "snapshot_id": snapshot_id,
+            "created_at_utc": created_at,
+            "schema_version": schema_version,
+            "filters": filters,
+            "summary": summary,
+        }
+        if not isinstance(digest, str) or not hmac.compare_digest(
+            _snapshot_digest(payload), digest
+        ):
+            raise VerificationHistoryError(f"Snapshot digest mismatch: {snapshot_id}")
+    except VerificationHistoryError as exc:
+        if str(exc).startswith("Snapshot "):
+            raise
+        raise VerificationHistoryError(f"Snapshot {snapshot_id} is malformed: {exc}") from exc
+    return {**payload, "digest_sha256": digest}
+
+
+def create_verification_history_summary_snapshot(
+    path: str | Path,
+    *,
+    result: str | None = None,
+    from_utc: str | None = None,
+    to_utc: str | None = None,
+    created_at_utc: str | None = None,
+) -> dict[str, Any]:
+    """Persist an immutable aggregate-only snapshot using the existing history store."""
+    summary = summarize_verification_history(path, result=result, from_utc=from_utc, to_utc=to_utc)
+    filters = summary["filters"]
+    created_at = _timestamp(created_at_utc)
+    payload = {
+        "snapshot_id": uuid.uuid4().hex,
+        "created_at_utc": created_at,
+        "schema_version": SUMMARY_SNAPSHOT_SCHEMA_VERSION,
+        "filters": filters,
+        "summary": summary,
+    }
+    _validate_snapshot_summary(summary, filters)
+    digest = _snapshot_digest(payload)
+    connection = _open_store(path, create=True)
+    try:
+        connection.execute(
+            "INSERT INTO verification_summary_snapshots VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                payload["snapshot_id"],
+                created_at,
+                SUMMARY_SNAPSHOT_SCHEMA_VERSION,
+                _canonical_snapshot_payload(filters),
+                _canonical_snapshot_payload(summary),
+                digest,
+            ),
+        )
+        connection.commit()
+    except sqlite3.DatabaseError as exc:
+        connection.rollback()
+        raise VerificationHistoryError(f"Cannot save verification summary snapshot: {exc}") from exc
+    finally:
+        connection.close()
+    return {**payload, "digest_sha256": digest}
+
+
+def list_verification_history_summary_snapshots(
+    path: str | Path, *, limit: int = 50, offset: int = 0
+) -> dict[str, Any]:
+    if not 1 <= limit <= 500 or offset < 0:
+        raise VerificationHistoryError("limit must be 1..500 and offset must be non-negative.")
+    connection = _open_store(path, create=False)
+    try:
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
+        if "verification_summary_snapshots" not in tables:
+            return {
+                "snapshot_schema_version": SUMMARY_SNAPSHOT_SCHEMA_VERSION,
+                "pagination": {"limit": limit, "offset": offset, "total": 0},
+                "snapshots": [],
+            }
+        total = connection.execute(
+            "SELECT COUNT(*) FROM verification_summary_snapshots"
+        ).fetchone()[0]
+        rows = connection.execute(
+            "SELECT snapshot_id, created_at_utc, schema_version, filters_json, summary_json, digest_sha256 "
+            "FROM verification_summary_snapshots ORDER BY created_at_utc DESC, snapshot_id ASC LIMIT ? OFFSET ?",
+            (limit, offset),
+        ).fetchall()
+    except sqlite3.DatabaseError as exc:
+        raise VerificationHistoryError(
+            f"Cannot list verification summary snapshots: {exc}"
+        ) from exc
+    finally:
+        connection.close()
+    return {
+        "snapshot_schema_version": SUMMARY_SNAPSHOT_SCHEMA_VERSION,
+        "pagination": {"limit": limit, "offset": offset, "total": total},
+        "snapshots": [_snapshot_from_row(row) for row in rows],
+    }
+
+
+def inspect_verification_history_summary_snapshot(
+    path: str | Path, snapshot_id: str
+) -> dict[str, Any]:
+    connection = _open_store(path, create=False)
+    try:
+        row = connection.execute(
+            "SELECT snapshot_id, created_at_utc, schema_version, filters_json, summary_json, digest_sha256 "
+            "FROM verification_summary_snapshots WHERE snapshot_id = ?",
+            (snapshot_id,),
+        ).fetchone()
+    except sqlite3.DatabaseError as exc:
+        raise VerificationHistoryError(f"Cannot read verification summary snapshot: {exc}") from exc
+    finally:
+        connection.close()
+    if row is None:
+        raise VerificationHistoryError(f"Verification summary snapshot not found: {snapshot_id}")
+    return {
+        "snapshot_schema_version": SUMMARY_SNAPSHOT_SCHEMA_VERSION,
+        "snapshot": _snapshot_from_row(row),
+    }
+
+
+def compare_verification_history_summary_snapshots(
+    path: str | Path, first_id: str, second_id: str
+) -> dict[str, Any]:
+    first = inspect_verification_history_summary_snapshot(path, first_id)["snapshot"]
+    second = inspect_verification_history_summary_snapshot(path, second_id)["snapshot"]
+    compatible = (
+        first["schema_version"] == second["schema_version"]
+        and first["filters"] == second["filters"]
+    )
+    if not compatible:
+        reasons = []
+        if first["schema_version"] != second["schema_version"]:
+            reasons.append("Snapshot schema versions differ.")
+        if first["filters"] != second["filters"]:
+            reasons.append("Normalized filter scopes differ.")
+        return {
+            "comparison_schema_version": "1.0",
+            "status": "INCOMPATIBLE",
+            "snapshot_ids": [first_id, second_id],
+            "reasons": reasons,
+        }
+    a, b = first["summary"], second["summary"]
+
+    def difference(left: Any, right: Any) -> dict[str, Any]:
+        return {"first": left, "second": right, "delta": right - left}
+
+    return {
+        "comparison_schema_version": "1.0",
+        "status": "COMPARED",
+        "snapshot_ids": [first_id, second_id],
+        "filters": first["filters"],
+        "scope": "aggregate_verification_metadata_only",
+        "differences": {
+            "total_records": difference(a["total_records"], b["total_records"]),
+            "result_counts": {
+                key: difference(a["result_counts"][key], b["result_counts"][key])
+                for key in _RESULT_ORDER
+            },
+            "format_counts": {
+                key: difference(a["format_counts"].get(key, 0), b["format_counts"].get(key, 0))
+                for key in sorted(set(a["format_counts"]) | set(b["format_counts"]))
+            },
+            "missing_format_count": difference(
+                a["missing_format_count"], b["missing_format_count"]
+            ),
+            "date_range_utc": {
+                "first": a["date_range_utc"],
+                "second": b["date_range_utc"],
+                "changed": a["date_range_utc"] != b["date_range_utc"],
+            },
+        },
     }
 
 
@@ -573,6 +897,24 @@ def history_cli_main(argv: list[str]) -> int:
     detail = commands.add_parser("show", help="Inspect one saved verification result")
     detail.add_argument("verification_id")
     detail.add_argument("--store", required=True, type=Path)
+    snapshot = commands.add_parser("snapshot", help="Create and save a summary snapshot")
+    snapshot.add_argument("--store", required=True, type=Path)
+    snapshot.add_argument("--result", choices=sorted(_RESULTS))
+    snapshot.add_argument("--from-utc")
+    snapshot.add_argument("--to-utc")
+    snapshots = commands.add_parser("snapshots", help="List, inspect, or compare saved snapshots")
+    snapshot_commands = snapshots.add_subparsers(dest="snapshot_command", required=True)
+    snapshot_list = snapshot_commands.add_parser("list", help="List saved summary snapshots")
+    snapshot_list.add_argument("--store", required=True, type=Path)
+    snapshot_list.add_argument("--limit", type=int, default=50)
+    snapshot_list.add_argument("--offset", type=int, default=0)
+    snapshot_show = snapshot_commands.add_parser("show", help="Inspect and verify one snapshot")
+    snapshot_show.add_argument("snapshot_id")
+    snapshot_show.add_argument("--store", required=True, type=Path)
+    snapshot_compare = snapshot_commands.add_parser("compare", help="Compare compatible snapshots")
+    snapshot_compare.add_argument("first_id")
+    snapshot_compare.add_argument("second_id")
+    snapshot_compare.add_argument("--store", required=True, type=Path)
     try:
         args = parser.parse_args(argv)
         if args.command == "list":
@@ -598,11 +940,31 @@ def history_cli_main(argv: list[str]) -> int:
                 from_utc=args.from_utc,
                 to_utc=args.to_utc,
             )
-        else:
+        elif args.command == "show":
             report = inspect_verification_history(args.store, args.verification_id)
+        elif args.command == "snapshot":
+            report = create_verification_history_summary_snapshot(
+                args.store, result=args.result, from_utc=args.from_utc, to_utc=args.to_utc
+            )
+        elif args.command == "snapshots":
+            if args.snapshot_command == "list":
+                report = list_verification_history_summary_snapshots(
+                    args.store, limit=args.limit, offset=args.offset
+                )
+            elif args.snapshot_command == "show":
+                report = inspect_verification_history_summary_snapshot(args.store, args.snapshot_id)
+            else:
+                report = compare_verification_history_summary_snapshots(
+                    args.store, args.first_id, args.second_id
+                )
+        else:
+            raise VerificationHistoryError("Unknown history command.")
         if args.command == "check":
             print(render_history_json(report), end="")
             return {"CONSISTENT": 0, "INCONSISTENT": 1, "INDETERMINATE": 2}[report["status"]]
+        if args.command == "snapshots" and args.snapshot_command == "compare":
+            print(render_history_json(report), end="")
+            return 0 if report["status"] == "COMPARED" else 1
         output = (
             render_history_csv(report)
             if args.command == "summary" and args.format == "csv"
