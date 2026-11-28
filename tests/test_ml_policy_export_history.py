@@ -21,8 +21,12 @@ from wifi_tunja_smart_predictor.experiments.ml_policy_export_history import (
     VerificationHistoryError,
     build_verification_history_record,
     check_verification_history_integrity,
+    compare_verification_history_summary_snapshots,
+    create_verification_history_summary_snapshot,
     inspect_verification_history,
+    inspect_verification_history_summary_snapshot,
     list_verification_history,
+    list_verification_history_summary_snapshots,
     render_history_csv,
     render_history_json,
     save_verification_history,
@@ -50,7 +54,7 @@ def _write_pair(tmp_path: Path, export_format: str = "json"):
                     "policy_id": "policy-1",
                     "policy_version": 1,
                     "provenance": {
-                        "project_version": "0.8.12",
+                        "project_version": "0.8.13",
                         "task": "classification",
                         "dataset_kind": "synthetic",
                         "dataset_fingerprint_algorithm": "sha256",
@@ -579,3 +583,235 @@ def test_integrity_cli_returns_nonzero_for_inconsistent_results(monkeypatch, cap
     result = history.history_cli_main(["check", "--store", str(tmp_path / "history.sqlite")])
     assert result == 1
     assert json.loads(capsys.readouterr().out)["status"] == "INCONSISTENT"
+
+
+def test_summary_snapshot_lifecycle_and_compatible_comparison(tmp_path):
+    import wifi_tunja_smart_predictor.experiments.ml_policy_export_history as history
+
+    store = tmp_path / "history.sqlite"
+    for result, hour in (("VALID", "10"), ("INVALID", "11")):
+        save_verification_history(
+            store,
+            {
+                "verification_id": f"id-{hour}",
+                "timestamp_utc": f"2026-11-24T{hour}:00:00+00:00",
+                "export_filename": "safe.json",
+                "export_format": "json",
+                "manifest_schema_version": "1.0",
+                "record_count": 2,
+                "digest_sha256": "a" * 64,
+                "result": result,
+            },
+        )
+    before_bytes = store.read_bytes()
+    first = create_verification_history_summary_snapshot(
+        store,
+        from_utc="2026-01-01T00:00:00Z",
+        to_utc="2026-12-31T23:59:59Z",
+        created_at_utc="2026-11-25T00:00:00-05:00",
+    )
+    assert first["created_at_utc"] == "2026-11-25T05:00:00+00:00"
+    assert len(first["digest_sha256"]) == 64
+    assert "safe.json" not in json.dumps(first)
+    assert (
+        history._snapshot_digest(
+            {
+                key: first[key]
+                for key in ("snapshot_id", "created_at_utc", "schema_version", "filters", "summary")
+            }
+        )
+        == first["digest_sha256"]
+    )
+
+    second = create_verification_history_summary_snapshot(
+        store,
+        from_utc="2026-01-01T00:00:00Z",
+        to_utc="2026-12-31T23:59:59Z",
+        created_at_utc="2026-11-26T00:00:00Z",
+    )
+    listing = list_verification_history_summary_snapshots(store, limit=1)
+    assert listing["pagination"]["total"] == 2
+    assert listing["snapshots"][0]["snapshot_id"] == second["snapshot_id"]
+    detail = inspect_verification_history_summary_snapshot(store, first["snapshot_id"])
+    assert detail["snapshot"]["digest_sha256"] == first["digest_sha256"]
+    compared = compare_verification_history_summary_snapshots(
+        store, first["snapshot_id"], second["snapshot_id"]
+    )
+    assert compared["status"] == "COMPARED"
+    assert compared["differences"]["total_records"]["delta"] == 0
+    assert (
+        store.read_bytes() != before_bytes
+    )  # Only the new snapshot table and snapshots were added.
+
+
+def test_summary_snapshot_incompatibility_empty_scope_and_legacy_read(tmp_path):
+    store = tmp_path / "history.sqlite"
+    save_verification_history(
+        store,
+        {
+            "verification_id": "id-1",
+            "timestamp_utc": "2026-11-24T10:00:00+00:00",
+            "export_filename": "safe.json",
+            "export_format": "json",
+            "manifest_schema_version": "1.0",
+            "record_count": 0,
+            "digest_sha256": "b" * 64,
+            "result": "VALID",
+        },
+    )
+    first = create_verification_history_summary_snapshot(store, result="VALID")
+    empty = create_verification_history_summary_snapshot(store, result="INVALID")
+    assert empty["summary"]["total_records"] == 0
+    assert empty["summary"]["date_range_utc"] is None
+    compared = compare_verification_history_summary_snapshots(
+        store, first["snapshot_id"], empty["snapshot_id"]
+    )
+    assert compared["status"] == "INCOMPATIBLE"
+    assert "filter scopes differ" in compared["reasons"][0]
+
+    legacy = tmp_path / "legacy.sqlite"
+    connection = sqlite3.connect(legacy)
+    connection.execute(
+        "CREATE TABLE verification_history (verification_id TEXT PRIMARY KEY, timestamp_utc TEXT NOT NULL, export_filename TEXT NOT NULL, export_format TEXT, manifest_schema_version TEXT, record_count INTEGER, digest_sha256 TEXT, result TEXT NOT NULL CHECK(result IN ('VALID', 'INVALID', 'UNSUPPORTED')))"
+    )
+    connection.execute("PRAGMA user_version = 1")
+    connection.commit()
+    connection.close()
+    assert list_verification_history_summary_snapshots(legacy)["snapshots"] == []
+    assert sqlite3.connect(legacy).execute("PRAGMA user_version").fetchone()[0] == 1
+
+
+def test_summary_snapshot_detects_malformed_digest_and_is_immutable(tmp_path):
+    store = tmp_path / "history.sqlite"
+    save_verification_history(
+        store,
+        {
+            "verification_id": "id-1",
+            "timestamp_utc": "2026-11-24T10:00:00+00:00",
+            "export_filename": "safe.json",
+            "export_format": "json",
+            "manifest_schema_version": "1.0",
+            "record_count": 0,
+            "digest_sha256": "b" * 64,
+            "result": "VALID",
+        },
+    )
+    snapshot = create_verification_history_summary_snapshot(store)
+    connection = sqlite3.connect(store)
+    with pytest.raises(sqlite3.IntegrityError, match="immutable"):
+        connection.execute(
+            "UPDATE verification_summary_snapshots SET digest_sha256 = ?", ("0" * 64,)
+        )
+    connection.rollback()
+    connection.execute("DROP TRIGGER immutable_summary_snapshot_update")
+    connection.execute("UPDATE verification_summary_snapshots SET digest_sha256 = ?", ("0" * 64,))
+    connection.commit()
+    connection.close()
+    with pytest.raises(VerificationHistoryError, match="digest mismatch"):
+        inspect_verification_history_summary_snapshot(store, snapshot["snapshot_id"])
+
+    with pytest.raises(VerificationHistoryError, match="not found"):
+        inspect_verification_history_summary_snapshot(store, "missing-snapshot")
+
+
+def test_summary_snapshot_rejects_malformed_and_unsupported_metadata(tmp_path):
+    store = tmp_path / "history.sqlite"
+    save_verification_history(
+        store,
+        {
+            "verification_id": "id-1",
+            "timestamp_utc": "2026-11-24T10:00:00+00:00",
+            "export_filename": "safe.json",
+            "export_format": "json",
+            "manifest_schema_version": "1.0",
+            "record_count": 0,
+            "digest_sha256": "b" * 64,
+            "result": "VALID",
+        },
+    )
+    snapshot = create_verification_history_summary_snapshot(store)
+    connection = sqlite3.connect(store)
+    connection.execute("DROP TRIGGER immutable_summary_snapshot_update")
+    connection.execute(
+        "UPDATE verification_summary_snapshots SET schema_version = '99.0' WHERE snapshot_id = ?",
+        (snapshot["snapshot_id"],),
+    )
+    connection.commit()
+    connection.close()
+    with pytest.raises(VerificationHistoryError, match="Unsupported snapshot schema"):
+        inspect_verification_history_summary_snapshot(store, snapshot["snapshot_id"])
+
+    connection = sqlite3.connect(store)
+    connection.execute(
+        "UPDATE verification_summary_snapshots SET schema_version = '1.0', summary_json = '{' WHERE snapshot_id = ?",
+        (snapshot["snapshot_id"],),
+    )
+    connection.commit()
+    connection.close()
+    with pytest.raises(VerificationHistoryError, match="malformed JSON"):
+        inspect_verification_history_summary_snapshot(store, snapshot["snapshot_id"])
+
+
+def test_summary_snapshot_cli_create_list_show_and_compare(tmp_path):
+    script = Path(__file__).parents[1] / "scripts" / "verify_audit_export.py"
+    store = tmp_path / "history.sqlite"
+    record = {
+        "verification_id": "cli-id",
+        "timestamp_utc": "2026-11-24T10:00:00+00:00",
+        "export_filename": "private.json",
+        "export_format": "json",
+        "manifest_schema_version": "1.0",
+        "record_count": 1,
+        "digest_sha256": "c" * 64,
+        "result": "VALID",
+    }
+    save_verification_history(store, record)
+    create_args = [sys.executable, str(script), "history", "snapshot", "--store", str(store)]
+    first = subprocess.run(create_args, capture_output=True, text=True, check=False)
+    second = subprocess.run(create_args, capture_output=True, text=True, check=False)
+    assert first.returncode == second.returncode == 0
+    first_id = json.loads(first.stdout)["snapshot_id"]
+    second_id = json.loads(second.stdout)["snapshot_id"]
+    listed = subprocess.run(
+        [sys.executable, str(script), "history", "snapshots", "list", "--store", str(store)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert listed.returncode == 0
+    assert json.loads(listed.stdout)["pagination"]["total"] == 2
+    shown = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "show",
+            first_id,
+            "--store",
+            str(store),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert shown.returncode == 0
+    assert "private.json" not in shown.stdout
+    compared = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "compare",
+            first_id,
+            second_id,
+            "--store",
+            str(store),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert compared.returncode == 0
+    assert json.loads(compared.stdout)["status"] == "COMPARED"
