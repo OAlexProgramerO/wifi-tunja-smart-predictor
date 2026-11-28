@@ -114,3 +114,16 @@ Example `CONSISTENT` report (other fields are abbreviated here):
 ```
 
 The findings array contains machine-readable `code` values, affected fields, and observed/recomputed values when available. The check only detects disagreement between local stored metadata and derived aggregates. It does not verify source exports, digests, authenticity, non-repudiation, or tamper-proof storage; a privileged operator can change the local database. These local verification counts are not synthetic ML metrics, official MinTIC statistics, model quality, WiFi performance, or operational reliability.
+
+## Persisted summary snapshots (V8.13)
+
+Snapshots save an immutable, aggregate-only point-in-time summary in the same local SQLite store. They contain a random ID, normalized UTC creation time, schema version, normalized filters, aggregate summary, and SHA-256 digest over canonical JSON (`UTF-8`, sorted keys, compact separators, no ASCII escaping). No verification rows, export names, evidence contents, or storage paths are copied. Saving against a V8.12 store performs an additive schema migration; read-only commands continue to read V8.12 stores without migration.
+
+```powershell
+python scripts/verify_audit_export.py history snapshot --store history.sqlite --result VALID
+python scripts/verify_audit_export.py history snapshots list --store history.sqlite --limit 20
+python scripts/verify_audit_export.py history snapshots show SNAPSHOT_ID --store history.sqlite
+python scripts/verify_audit_export.py history snapshots compare OLDER_ID NEWER_ID --store history.sqlite
+```
+
+Every read validates the schema, aggregate consistency, and digest. Missing IDs, malformed data, unsupported schemas, and digest mismatches return a CLI history error; snapshots are never repaired. Comparison is permitted only for matching snapshot schema and identical normalized result/date filters. `INCOMPATIBLE` explains scope mismatches; `COMPARED` reports aggregate deltas only. A snapshot digest detects local inconsistency but does not prove authenticity or prevent a privileged database operator from rewriting both payload and digest. Snapshots remain local verification metadata, separate from synthetic ML results and official MinTIC descriptive data.

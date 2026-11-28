@@ -114,3 +114,16 @@ Ejemplo de informe `CONSISTENT` (aquí se abrevian otros campos):
 ```
 
 El arreglo `findings` contiene códigos legibles por máquina, campos afectados y valores observados/recálculados cuando existen. La comprobación solo detecta desacuerdos entre los metadatos locales y los agregados derivados. No valida exportaciones de origen, digests, autenticidad, no repudio ni almacenamiento invulnerable; un operador privilegiado puede cambiar la base local. Estos conteos locales no son métricas ML sintéticas, estadísticas oficiales MinTIC, calidad del modelo, rendimiento WiFi ni confiabilidad operativa.
+
+## Snapshots persistidos del resumen (V8.13)
+
+Los snapshots guardan un resumen agregado e inmutable en el mismo almacén SQLite local. Incluyen ID aleatorio, fecha UTC normalizada, versión de esquema, filtros normalizados, resumen agregado y digest SHA-256 del JSON canónico (UTF-8, claves ordenadas, separadores compactos y sin escape ASCII). No copian filas de verificación, nombres de exportaciones, evidencias ni rutas. Al guardar sobre un almacén V8.12 se aplica una migración aditiva; los comandos de solo lectura pueden consultar almacenes V8.12 sin migrarlos.
+
+```powershell
+python scripts/verify_audit_export.py history snapshot --store historial.sqlite --result VALID
+python scripts/verify_audit_export.py history snapshots list --store historial.sqlite --limit 20
+python scripts/verify_audit_export.py history snapshots show ID_SNAPSHOT --store historial.sqlite
+python scripts/verify_audit_export.py history snapshots compare ID_ANTERIOR ID_NUEVO --store historial.sqlite
+```
+
+Cada lectura valida el esquema, la consistencia de agregados y el digest. IDs ausentes, datos malformados, esquemas desconocidos y digests distintos generan un error CLI; nunca se reparan snapshots. Solo se comparan snapshots con el mismo esquema y filtros normalizados idénticos de resultado/fecha. `INCOMPATIBLE` explica diferencias de alcance; `COMPARED` informa solo diferencias agregadas. El digest detecta inconsistencias locales, pero no prueba autenticidad ni impide que un operador privilegiado reescriba el contenido y su digest. Los snapshots son metadatos locales de verificación, separados de resultados ML sintéticos y datos descriptivos oficiales MinTIC.

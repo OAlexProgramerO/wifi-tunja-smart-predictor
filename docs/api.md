@@ -63,6 +63,8 @@ V8.11 keeps JSON as the summary default and adds `--format csv`; `--output FILE`
 
 V8.12 adds the offline CLI command `history check --store FILE` with optional `--result`, `--from-utc`, and `--to-utc` filters. It emits deterministic JSON and exits `0`=`CONSISTENT`, `1`=`INCONSISTENT`, or `2`=`INDETERMINATE`. This is a read-only comparison of locally derived summary aggregates, not a cryptographic audit endpoint.
 
+V8.13 adds local CLI summary snapshots: `history snapshot --store FILE [filters]` saves an immutable aggregate snapshot, `history snapshots list|show` validates and retrieves snapshots, and `history snapshots compare ID ID` compares only identical normalized filter scopes. It is offline local persistence, not an HTTP endpoint. Snapshot SHA-256 digests detect local inconsistencies but do not establish authenticity. See the audit export guide.
+
 Start with `uvicorn api.main:app --reload --port 8000`; interactive OpenAPI is at `/docs`.
 
 - `GET /health` reports that the API process is responding and returns the installed application version. It does not claim models are usable.

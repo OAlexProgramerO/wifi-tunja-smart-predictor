@@ -1,3 +1,11 @@
+## V8.13.0 — Persisted verification history summary snapshots
+
+Adds optional immutable aggregate snapshots to the existing SQLite store. Listing/detail reads validate canonical SHA-256 digests; comparisons require identical normalized filter scope. Digests provide local consistency checks only. Product V8.13.0 maps to Python/Docker 0.8.13.
+
+## V8.13.0 — Snapshots persistidos del resumen del historial de verificaciones
+
+Agrega snapshots agregados e inmutables opcionales al SQLite existente. Las consultas validan digests SHA-256 canónicos; la comparación requiere filtros normalizados idénticos. Los digests solo comprueban consistencia local. V8.13.0 corresponde a Python/Docker 0.8.13.
+
 # Release history and V4.0 readiness
 
 ## V8.12.0 — Verification history summary integrity checks

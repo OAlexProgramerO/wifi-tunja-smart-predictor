@@ -24,6 +24,8 @@ V8.11 conserva JSON como formato predeterminado del resumen y agrega `--format c
 
 V8.12 agrega el comando CLI offline `history check --store ARCHIVO` con filtros opcionales `--result`, `--from-utc` y `--to-utc`. Genera JSON determinista y termina con `0`=`CONSISTENT`, `1`=`INCONSISTENT` o `2`=`INDETERMINATE`. Es una comparación de agregados locales de solo lectura, no un endpoint de auditoría criptográfica.
 
+V8.13 agrega snapshots locales por CLI: `history snapshot --store ARCHIVO [filtros]` guarda un resumen agregado inmutable; `history snapshots list|show` valida y consulta snapshots; `history snapshots compare ID ID` compara solo alcances de filtros normalizados idénticos. Es persistencia local offline, no un endpoint HTTP. Los digests SHA-256 detectan inconsistencias locales, pero no prueban autenticidad. Consulte la guía de exportación de auditoría.
+
 La API principal corre en el puerto 8000; Swagger está disponible en `/docs`.
 
 - `GET /architecture/diagnostics` devuelve responsabilidades de componentes y comprobaciones de estado sanitizadas. Distingue servicios sin verificar/datos no disponibles de fallos confirmados. No inspecciona el estado del daemon Docker; consulte la [guía de arquitectura](architecture.md).
