@@ -10,7 +10,7 @@ import json
 import re
 import sqlite3
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -167,7 +167,9 @@ def _validate_record(record: dict[str, Any]) -> None:
         raise VerificationHistoryError("record_count must be a non-negative integer or null.")
 
 
-def _open_store(path: str | Path, *, create: bool) -> sqlite3.Connection:
+def _open_store(
+    path: str | Path, *, create: bool, validate_snapshots: bool = True
+) -> sqlite3.Connection:
     store = Path(path)
     if not create and not store.is_file():
         raise VerificationHistoryError(f"Verification history store does not exist: {store}")
@@ -226,7 +228,7 @@ def _open_store(path: str | Path, *, create: bool) -> sqlite3.Connection:
             _create_snapshot_schema(connection)
             connection.execute(f"PRAGMA user_version = {STORE_SCHEMA_VERSION}")
             connection.commit()
-        elif version == STORE_SCHEMA_VERSION:
+        elif version == STORE_SCHEMA_VERSION and validate_snapshots:
             _validate_snapshot_schema(connection)
         return connection
     except VerificationHistoryError:
@@ -421,12 +423,21 @@ def _snapshot_digest(payload: dict[str, Any]) -> str:
 
 
 def _validate_snapshot_summary(summary: Any, filters: Any) -> None:
-    if not isinstance(summary, dict) or set(summary) != _SNAPSHOT_SUMMARY_FIELDS:
-        raise VerificationHistoryError("Snapshot summary has malformed or unsupported fields.")
+    if not isinstance(summary, dict):
+        raise VerificationHistoryError("Snapshot summary is malformed.")
+    if _SNAPSHOT_SUMMARY_FIELDS - set(summary):
+        raise VerificationHistoryError("Snapshot summary metadata is incomplete.")
+    if set(summary) - _SNAPSHOT_SUMMARY_FIELDS:
+        raise VerificationHistoryError("Snapshot summary contains unsupported fields.")
     if summary.get("history_schema_version") != HISTORY_SCHEMA_VERSION:
         raise VerificationHistoryError("Snapshot contains an unsupported history schema version.")
-    if not isinstance(filters, dict) or set(filters) != {"result", "from_utc", "to_utc"}:
+    if not isinstance(filters, dict):
         raise VerificationHistoryError("Snapshot filters are malformed.")
+    expected_filter_fields = {"result", "from_utc", "to_utc"}
+    if expected_filter_fields - set(filters):
+        raise VerificationHistoryError("Snapshot filter metadata is incomplete.")
+    if set(filters) - expected_filter_fields:
+        raise VerificationHistoryError("Snapshot filters contain unsupported fields.")
     if summary.get("filters") != filters:
         raise VerificationHistoryError("Snapshot filters do not match the summary scope.")
     result = filters["result"]
@@ -665,6 +676,349 @@ def compare_verification_history_summary_snapshots(
                 "changed": a["date_range_utc"] != b["date_range_utc"],
             },
         },
+    }
+
+
+def diagnose_verification_history_summary_snapshots(
+    path: str | Path,
+    *,
+    older_than_days: int | None = None,
+    generated_at_utc: str | None = None,
+) -> dict[str, Any]:
+    """Inspect snapshot storage read-only, validating every row with the canonical validator."""
+    if older_than_days is not None and (
+        not isinstance(older_than_days, int)
+        or isinstance(older_than_days, bool)
+        or older_than_days < 0
+    ):
+        raise VerificationHistoryError("older_than_days must be a non-negative integer.")
+
+    generated_at = _timestamp(generated_at_utc)
+    now = datetime.fromisoformat(generated_at)
+    statuses = ("VALID", "INVALID", "UNREADABLE", "UNSUPPORTED_VERSION", "INCOMPLETE")
+    validation_counts = dict.fromkeys(statuses, 0)
+    schema_counts: dict[str, int] = {}
+    timestamps: list[datetime] = []
+    findings: list[dict[str, Any]] = []
+    valid_digest_count = 0
+    total = 0
+    retention = None
+    if older_than_days is not None:
+        cutoff = _timestamp((now - timedelta(days=older_than_days)).isoformat())
+        retention = {
+            "status": "PENDING",
+            "older_than_days": older_than_days,
+            "cutoff_utc": cutoff,
+            "older_snapshot_count": 0,
+            "older_validation_status_counts": dict.fromkeys(statuses, 0),
+            "timestamp_missing_count": 0,
+            "timestamp_invalid_count": 0,
+        }
+
+    try:
+        connection = _open_store(path, create=False, validate_snapshots=False)
+    except VerificationHistoryError:
+        if retention is not None:
+            retention["status"] = "UNAVAILABLE"
+        findings.append(
+            {
+                "code": "SNAPSHOT_STORE_UNAVAILABLE",
+                "count": 1,
+                "message": "The local verification history store is missing, unreadable, or unsupported.",
+            }
+        )
+        return {
+            "diagnostics_schema_version": "1.0",
+            "generated_at_utc": generated_at,
+            "catalog_status": "UNAVAILABLE",
+            "total_snapshot_count": total,
+            "snapshot_schema_version_counts": {},
+            "validation_status_counts": validation_counts,
+            "valid_digest_count": 0,
+            "invalid_or_digest_mismatched_count": 0,
+            "unreadable_snapshot_count": 0,
+            "incomplete_snapshot_count": 0,
+            "unsupported_version_count": 0,
+            "creation_time_range_utc": None,
+            "retention_preview": retention,
+            "findings": findings,
+        }
+
+    try:
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
+        if "verification_summary_snapshots" not in tables:
+            if retention is not None:
+                retention["status"] = "UNAVAILABLE"
+            connection.close()
+            findings.append(
+                {
+                    "code": "SNAPSHOT_CATALOG_NOT_PRESENT",
+                    "count": 0,
+                    "message": "This history store has no summary snapshot catalog.",
+                }
+            )
+            return {
+                "diagnostics_schema_version": "1.0",
+                "generated_at_utc": generated_at,
+                "catalog_status": "UNAVAILABLE",
+                "total_snapshot_count": 0,
+                "snapshot_schema_version_counts": {},
+                "validation_status_counts": validation_counts,
+                "valid_digest_count": 0,
+                "invalid_or_digest_mismatched_count": 0,
+                "unreadable_snapshot_count": 0,
+                "incomplete_snapshot_count": 0,
+                "unsupported_version_count": 0,
+                "creation_time_range_utc": None,
+                "retention_preview": retention,
+                "findings": findings,
+            }
+
+        columns = tuple(
+            row[1]
+            for row in connection.execute("PRAGMA table_info(verification_summary_snapshots)")
+        )
+        expected = (
+            "snapshot_id",
+            "created_at_utc",
+            "schema_version",
+            "filters_json",
+            "summary_json",
+            "digest_sha256",
+        )
+        total = connection.execute(
+            "SELECT COUNT(*) FROM verification_summary_snapshots"
+        ).fetchone()[0]
+        if columns != expected:
+            if retention is not None:
+                retention["status"] = "UNAVAILABLE"
+                findings.append(
+                    {
+                        "code": "RETENTION_PREVIEW_UNAVAILABLE",
+                        "count": 1,
+                        "message": "Snapshot timestamps cannot be inspected because the catalog structure is unsupported.",
+                    }
+                )
+            validation_counts["UNREADABLE"] = total
+            findings.append(
+                {
+                    "code": "SNAPSHOT_STRUCTURE_UNREADABLE",
+                    "count": total or 1,
+                    "message": "The snapshot catalog structure cannot be interpreted by this application.",
+                }
+            )
+            return _snapshot_diagnostics_report(
+                generated_at,
+                total,
+                schema_counts,
+                validation_counts,
+                valid_digest_count,
+                timestamps,
+                retention,
+                findings,
+                catalog_status="AVAILABLE",
+            )
+
+        rows = connection.execute(
+            "SELECT snapshot_id, created_at_utc, schema_version, "
+            "CAST(filters_json AS BLOB), CAST(summary_json AS BLOB), digest_sha256 "
+            "FROM verification_summary_snapshots ORDER BY created_at_utc ASC, snapshot_id ASC"
+        ).fetchall()
+        if retention is not None:
+            retention["status"] = "AVAILABLE"
+    except sqlite3.DatabaseError:
+        if retention is not None:
+            retention["status"] = "UNAVAILABLE"
+            findings.append(
+                {
+                    "code": "RETENTION_PREVIEW_UNAVAILABLE",
+                    "count": 1,
+                    "message": "Snapshot timestamps could not be read for the age preview.",
+                }
+            )
+        findings.append(
+            {
+                "code": "SNAPSHOT_CATALOG_UNREADABLE",
+                "count": 1,
+                "message": "Snapshot catalog rows could not be read.",
+            }
+        )
+        return {
+            "diagnostics_schema_version": "1.0",
+            "generated_at_utc": generated_at,
+            "catalog_status": "UNAVAILABLE",
+            "total_snapshot_count": 0,
+            "snapshot_schema_version_counts": {},
+            "validation_status_counts": {
+                **validation_counts,
+                "UNREADABLE": max(total, 1),
+            },
+            "valid_digest_count": 0,
+            "invalid_or_digest_mismatched_count": 0,
+            "unreadable_snapshot_count": max(total, 1),
+            "incomplete_snapshot_count": 0,
+            "unsupported_version_count": 0,
+            "creation_time_range_utc": None,
+            "retention_preview": retention,
+            "findings": findings,
+        }
+    finally:
+        connection.close()
+
+    cutoff_dt = datetime.fromisoformat(retention["cutoff_utc"]) if retention is not None else None
+    for row in rows:
+        snapshot_id, created_at, schema_version, filters_raw, summary_raw, digest = row
+        version_key = (
+            schema_version
+            if isinstance(schema_version, str) and _SCHEMA_VERSION_RE.fullmatch(schema_version)
+            else "unrecognized"
+        )
+        schema_counts[version_key] = schema_counts.get(version_key, 0) + 1
+
+        timestamp_value: datetime | None = None
+        timestamp_state = "valid"
+        if created_at is None or created_at == "":
+            timestamp_state = "missing"
+        else:
+            try:
+                parsed = datetime.fromisoformat(str(created_at).replace("Z", "+00:00"))
+                if parsed.tzinfo is None:
+                    raise ValueError
+                timestamp_value = parsed.astimezone(UTC)
+                timestamps.append(timestamp_value)
+            except (TypeError, ValueError):
+                timestamp_state = "invalid"
+
+        if schema_version == SUMMARY_SNAPSHOT_SCHEMA_VERSION and all(
+            value is not None and value != "" for value in row
+        ):
+            try:
+                digest_payload = {
+                    "snapshot_id": snapshot_id,
+                    "created_at_utc": created_at,
+                    "schema_version": schema_version,
+                    "filters": json.loads(filters_raw),
+                    "summary": json.loads(summary_raw),
+                }
+                if isinstance(digest, str) and hmac.compare_digest(
+                    _snapshot_digest(digest_payload), digest
+                ):
+                    valid_digest_count += 1
+            except (TypeError, ValueError, json.JSONDecodeError):
+                pass
+
+        if any(value is None or value == "" for value in row):
+            status = "INCOMPLETE"
+        else:
+            try:
+                _snapshot_from_row(row)
+                status = "VALID"
+            except VerificationHistoryError as exc:
+                message = str(exc).lower()
+                if (
+                    "unsupported snapshot schema version" in message
+                    or "unsupported history schema" in message
+                ):
+                    status = "UNSUPPORTED_VERSION"
+                elif "metadata is incomplete" in message:
+                    status = "INCOMPLETE"
+                else:
+                    status = "INVALID"
+            except Exception:
+                status = "UNREADABLE"
+        validation_counts[status] += 1
+
+        if retention is not None:
+            if timestamp_state == "missing":
+                retention["timestamp_missing_count"] += 1
+            elif timestamp_state == "invalid":
+                retention["timestamp_invalid_count"] += 1
+            elif timestamp_value is not None and timestamp_value < cutoff_dt:
+                retention["older_snapshot_count"] += 1
+                retention["older_validation_status_counts"][status] += 1
+
+    if validation_counts["INVALID"]:
+        findings.append(
+            {
+                "code": "SNAPSHOT_VALIDATION_FAILED",
+                "count": validation_counts["INVALID"],
+                "message": "One or more snapshots failed structural or digest validation.",
+            }
+        )
+    for status, code, message in (
+        ("UNREADABLE", "SNAPSHOT_UNREADABLE", "One or more snapshots could not be read."),
+        (
+            "UNSUPPORTED_VERSION",
+            "SNAPSHOT_VERSION_UNSUPPORTED",
+            "One or more snapshots use an unsupported schema version.",
+        ),
+        (
+            "INCOMPLETE",
+            "SNAPSHOT_METADATA_INCOMPLETE",
+            "One or more snapshots have incomplete metadata.",
+        ),
+    ):
+        if validation_counts[status]:
+            findings.append({"code": code, "count": validation_counts[status], "message": message})
+    if retention is not None and (
+        retention["timestamp_missing_count"] or retention["timestamp_invalid_count"]
+    ):
+        findings.append(
+            {
+                "code": "RETENTION_TIMESTAMP_UNAVAILABLE",
+                "count": retention["timestamp_missing_count"]
+                + retention["timestamp_invalid_count"],
+                "message": "Some snapshot timestamps cannot be used for the age preview.",
+            }
+        )
+    return _snapshot_diagnostics_report(
+        generated_at,
+        len(rows),
+        schema_counts,
+        validation_counts,
+        valid_digest_count,
+        timestamps,
+        retention,
+        findings,
+        catalog_status="AVAILABLE",
+    )
+
+
+def _snapshot_diagnostics_report(
+    generated_at: str,
+    total: int,
+    schema_counts: dict[str, int],
+    validation_counts: dict[str, int],
+    valid_digest_count: int,
+    timestamps: list[datetime],
+    retention: dict[str, Any] | None,
+    findings: list[dict[str, Any]],
+    *,
+    catalog_status: str,
+) -> dict[str, Any]:
+    date_range = (
+        {"earliest": min(timestamps).isoformat(), "latest": max(timestamps).isoformat()}
+        if timestamps
+        else None
+    )
+    return {
+        "diagnostics_schema_version": "1.0",
+        "generated_at_utc": generated_at,
+        "catalog_status": catalog_status,
+        "total_snapshot_count": total,
+        "snapshot_schema_version_counts": dict(sorted(schema_counts.items())),
+        "validation_status_counts": validation_counts,
+        "valid_digest_count": valid_digest_count,
+        "invalid_or_digest_mismatched_count": validation_counts["INVALID"],
+        "unreadable_snapshot_count": validation_counts["UNREADABLE"],
+        "incomplete_snapshot_count": validation_counts["INCOMPLETE"],
+        "unsupported_version_count": validation_counts["UNSUPPORTED_VERSION"],
+        "creation_time_range_utc": date_range,
+        "retention_preview": retention,
+        "findings": findings,
     }
 
 
@@ -915,6 +1269,11 @@ def history_cli_main(argv: list[str]) -> int:
     snapshot_compare.add_argument("first_id")
     snapshot_compare.add_argument("second_id")
     snapshot_compare.add_argument("--store", required=True, type=Path)
+    snapshot_diagnostics = snapshot_commands.add_parser(
+        "diagnostics", help="Diagnose snapshot storage without changing it"
+    )
+    snapshot_diagnostics.add_argument("--store", required=True, type=Path)
+    snapshot_diagnostics.add_argument("--older-than-days", type=int)
     try:
         args = parser.parse_args(argv)
         if args.command == "list":
@@ -953,9 +1312,13 @@ def history_cli_main(argv: list[str]) -> int:
                 )
             elif args.snapshot_command == "show":
                 report = inspect_verification_history_summary_snapshot(args.store, args.snapshot_id)
-            else:
+            elif args.snapshot_command == "compare":
                 report = compare_verification_history_summary_snapshots(
                     args.store, args.first_id, args.second_id
+                )
+            else:
+                report = diagnose_verification_history_summary_snapshots(
+                    args.store, older_than_days=args.older_than_days
                 )
         else:
             raise VerificationHistoryError("Unknown history command.")
@@ -965,6 +1328,9 @@ def history_cli_main(argv: list[str]) -> int:
         if args.command == "snapshots" and args.snapshot_command == "compare":
             print(render_history_json(report), end="")
             return 0 if report["status"] == "COMPARED" else 1
+        if args.command == "snapshots" and args.snapshot_command == "diagnostics":
+            print(render_history_json(report), end="")
+            return 0 if report["catalog_status"] == "AVAILABLE" else 2
         output = (
             render_history_csv(report)
             if args.command == "summary" and args.format == "csv"
