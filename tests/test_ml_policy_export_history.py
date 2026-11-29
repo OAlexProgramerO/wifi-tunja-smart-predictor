@@ -23,6 +23,7 @@ from wifi_tunja_smart_predictor.experiments.ml_policy_export_history import (
     check_verification_history_integrity,
     compare_verification_history_summary_snapshots,
     create_verification_history_summary_snapshot,
+    diagnose_verification_history_summary_snapshots,
     inspect_verification_history,
     inspect_verification_history_summary_snapshot,
     list_verification_history,
@@ -54,7 +55,7 @@ def _write_pair(tmp_path: Path, export_format: str = "json"):
                     "policy_id": "policy-1",
                     "policy_version": 1,
                     "provenance": {
-                        "project_version": "0.8.13",
+                        "project_version": "0.8.14",
                         "task": "classification",
                         "dataset_kind": "synthetic",
                         "dataset_fingerprint_algorithm": "sha256",
@@ -815,3 +816,210 @@ def test_summary_snapshot_cli_create_list_show_and_compare(tmp_path):
     )
     assert compared.returncode == 0
     assert json.loads(compared.stdout)["status"] == "COMPARED"
+
+
+def _diagnostic_snapshot(store: Path, timestamp: str):
+    save_verification_history(
+        store,
+        {
+            "verification_id": f"verification-{timestamp}",
+            "timestamp_utc": timestamp,
+            "export_filename": "private-source.json",
+            "export_format": "json",
+            "manifest_schema_version": "1.0",
+            "record_count": 1,
+            "digest_sha256": "d" * 64,
+            "result": "VALID",
+        },
+    )
+    return create_verification_history_summary_snapshot(store, created_at_utc=timestamp)[
+        "snapshot_id"
+    ]
+
+
+def test_snapshot_diagnostics_empty_catalog_is_deterministic_and_read_only(tmp_path):
+    store = tmp_path / "history.sqlite"
+    _diagnostic_snapshot(store, "2026-11-28T12:00:00+00:00")
+    connection = sqlite3.connect(store)
+    connection.execute("DROP TRIGGER immutable_summary_snapshot_delete")
+    connection.execute("DELETE FROM verification_summary_snapshots")
+    connection.commit()
+    connection.close()
+    before = store.read_bytes()
+    report = diagnose_verification_history_summary_snapshots(
+        store, generated_at_utc="2026-11-29T00:00:00Z", older_than_days=90
+    )
+    repeated = diagnose_verification_history_summary_snapshots(
+        store, generated_at_utc="2026-11-29T00:00:00Z", older_than_days=90
+    )
+    assert report == repeated
+    assert report["catalog_status"] == "AVAILABLE"
+    assert report["total_snapshot_count"] == 0
+    assert report["valid_digest_count"] == 0
+    assert report["retention_preview"]["cutoff_utc"] == "2026-08-31T00:00:00+00:00"
+    assert report["findings"] == []
+    assert store.read_bytes() == before
+
+
+def test_snapshot_diagnostics_classifies_all_statuses_and_mixed_versions(tmp_path):
+    store = tmp_path / "history.sqlite"
+    ids = [_diagnostic_snapshot(store, f"2026-11-2{day}T12:00:00+00:00") for day in range(4, 9)]
+    connection = sqlite3.connect(store)
+    connection.execute("DROP TRIGGER immutable_summary_snapshot_update")
+    connection.execute("DROP TRIGGER immutable_summary_snapshot_delete")
+    connection.execute(
+        "UPDATE verification_summary_snapshots SET digest_sha256 = ? WHERE snapshot_id = ?",
+        ("0" * 64, ids[1]),
+    )
+    connection.execute(
+        "UPDATE verification_summary_snapshots SET schema_version = '99.0' WHERE snapshot_id = ?",
+        (ids[2],),
+    )
+    connection.execute(
+        "UPDATE verification_summary_snapshots SET filters_json = '{\"result\": null}' WHERE snapshot_id = ?",
+        (ids[3],),
+    )
+    connection.execute(
+        "UPDATE verification_summary_snapshots SET filters_json = CAST(x'ff' AS TEXT) WHERE snapshot_id = ?",
+        (ids[4],),
+    )
+    connection.commit()
+    connection.close()
+    before = store.read_bytes()
+
+    report = diagnose_verification_history_summary_snapshots(
+        store, generated_at_utc="2026-11-29T00:00:00Z"
+    )
+    assert report["total_snapshot_count"] == 5
+    assert report["validation_status_counts"] == {
+        "VALID": 1,
+        "INVALID": 1,
+        "UNREADABLE": 1,
+        "UNSUPPORTED_VERSION": 1,
+        "INCOMPLETE": 1,
+    }
+    assert report["snapshot_schema_version_counts"] == {"1.0": 4, "99.0": 1}
+    assert report["valid_digest_count"] == 1
+    assert report["invalid_or_digest_mismatched_count"] == 1
+    assert report["unreadable_snapshot_count"] == 1
+    assert report["incomplete_snapshot_count"] == 1
+    assert report["unsupported_version_count"] == 1
+    assert store.read_bytes() == before
+    serialized = render_history_json(report)
+    assert "verification-" not in serialized
+    assert "private-source" not in serialized
+    assert "digest_sha256" not in serialized
+
+
+def test_snapshot_diagnostics_retention_uses_utc_and_never_deletes(tmp_path):
+    store = tmp_path / "history.sqlite"
+    old_id = _diagnostic_snapshot(store, "2026-01-01T00:00:00+00:00")
+    _diagnostic_snapshot(store, "2026-11-27T00:00:00+00:00")
+    missing_time_id = _diagnostic_snapshot(store, "2026-11-26T00:00:00+00:00")
+    invalid_time_id = _diagnostic_snapshot(store, "2026-11-25T00:00:00+00:00")
+    connection = sqlite3.connect(store)
+    connection.execute("DROP TRIGGER immutable_summary_snapshot_update")
+    connection.execute(
+        "UPDATE verification_summary_snapshots SET created_at_utc = '' WHERE snapshot_id = ?",
+        (missing_time_id,),
+    )
+    connection.execute(
+        "UPDATE verification_summary_snapshots SET created_at_utc = 'not-a-time' WHERE snapshot_id = ?",
+        (invalid_time_id,),
+    )
+    connection.commit()
+    connection.close()
+    before = store.read_bytes()
+
+    report = diagnose_verification_history_summary_snapshots(
+        store,
+        generated_at_utc="2026-11-29T00:00:00-05:00",
+        older_than_days=90,
+    )
+    preview = report["retention_preview"]
+    assert report["generated_at_utc"] == "2026-11-29T05:00:00+00:00"
+    assert preview["cutoff_utc"] == "2026-08-31T05:00:00+00:00"
+    assert preview["older_snapshot_count"] == 1
+    assert preview["older_validation_status_counts"]["VALID"] == 1
+    assert preview["timestamp_missing_count"] == 1
+    assert preview["timestamp_invalid_count"] == 1
+    assert preview["status"] == "AVAILABLE"
+    assert report["creation_time_range_utc"] == {
+        "earliest": "2026-01-01T00:00:00+00:00",
+        "latest": "2026-11-27T00:00:00+00:00",
+    }
+    assert report["total_snapshot_count"] == 4
+    assert store.read_bytes() == before
+    assert old_id
+
+
+def test_snapshot_diagnostics_reports_unavailable_store_and_cli_exit_codes(tmp_path):
+    report = diagnose_verification_history_summary_snapshots(
+        tmp_path / "missing.sqlite", generated_at_utc="2026-11-29T00:00:00Z"
+    )
+    assert report["catalog_status"] == "UNAVAILABLE"
+    assert report["findings"][0]["code"] == "SNAPSHOT_STORE_UNAVAILABLE"
+
+    legacy = tmp_path / "legacy.sqlite"
+    connection = sqlite3.connect(legacy)
+    connection.execute(
+        "CREATE TABLE verification_history (verification_id TEXT PRIMARY KEY, timestamp_utc TEXT NOT NULL, "
+        "export_filename TEXT NOT NULL, export_format TEXT, manifest_schema_version TEXT, record_count INTEGER, "
+        "digest_sha256 TEXT, result TEXT NOT NULL CHECK(result IN ('VALID', 'INVALID', 'UNSUPPORTED')))"
+    )
+    connection.execute("PRAGMA user_version = 1")
+    connection.commit()
+    connection.close()
+    legacy_bytes = legacy.read_bytes()
+    legacy_report = diagnose_verification_history_summary_snapshots(
+        legacy, generated_at_utc="2026-11-29T00:00:00Z", older_than_days=30
+    )
+    assert legacy_report["catalog_status"] == "UNAVAILABLE"
+    assert legacy_report["findings"][0]["code"] == "SNAPSHOT_CATALOG_NOT_PRESENT"
+    assert legacy_report["retention_preview"]["status"] == "UNAVAILABLE"
+    assert legacy.read_bytes() == legacy_bytes
+
+    script = Path(__file__).parents[1] / "scripts" / "verify_audit_export.py"
+    store = tmp_path / "history.sqlite"
+    _diagnostic_snapshot(store, "2026-11-28T12:00:00+00:00")
+    success = subprocess.run(
+        [sys.executable, str(script), "history", "snapshots", "diagnostics", "--store", str(store)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert success.returncode == 0
+    assert json.loads(success.stdout)["catalog_status"] == "AVAILABLE"
+    unavailable = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "diagnostics",
+            "--store",
+            str(tmp_path / "missing.sqlite"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert unavailable.returncode == 2
+    invalid_age = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "diagnostics",
+            "--store",
+            str(store),
+            "--older-than-days",
+            "-1",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert invalid_age.returncode == 3
+    assert "older_than_days" in invalid_age.stderr
