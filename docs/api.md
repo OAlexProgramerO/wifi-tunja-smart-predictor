@@ -65,6 +65,8 @@ V8.12 adds the offline CLI command `history check --store FILE` with optional `-
 
 V8.13 adds local CLI summary snapshots: `history snapshot --store FILE [filters]` saves an immutable aggregate snapshot, `history snapshots list|show` validates and retrieves snapshots, and `history snapshots compare ID ID` compares only identical normalized filter scopes. It is offline local persistence, not an HTTP endpoint. Snapshot SHA-256 digests detect local inconsistencies but do not establish authenticity. See the audit export guide.
 
+V8.14 adds read-only `history snapshots diagnostics --store FILE [--older-than-days N]`. It reports aggregate validation states, schema-version counts, timestamps, and an optional non-destructive age preview. Missing/unavailable catalogs return exit code `2`; completed diagnostics return `0`, including when snapshot findings are present. See the audit export guide for report fields and limitations.
+
 Start with `uvicorn api.main:app --reload --port 8000`; interactive OpenAPI is at `/docs`.
 
 - `GET /health` reports that the API process is responding and returns the installed application version. It does not claim models are usable.

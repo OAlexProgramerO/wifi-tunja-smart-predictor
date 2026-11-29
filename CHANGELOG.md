@@ -1,3 +1,19 @@
+## V8.14.0 — Verification snapshot storage diagnostics
+
+Adds a read-only history snapshots diagnostics CLI report using the existing snapshot validator and canonical digest. It reports validation/schema counts, available UTC creation range, privacy-safe findings, and an optional non-destructive age preview. Missing catalogs are distinguished from empty catalogs; local digest validity does not imply authenticity. Product V8.14.0 maps to Python/Docker 0.8.14.
+
+## V8.14.0 — Diagnósticos del almacenamiento de snapshots de verificación
+
+Agrega el informe CLI de solo lectura history snapshots diagnostics, reutilizando el validador de snapshots y el digest canónico existentes. Informa conteos de validación/esquema, rango UTC disponible, hallazgos privados y una vista previa de antigüedad no destructiva. Distingue catálogos ausentes de catálogos vacíos; un digest local válido no implica autenticidad. V8.14.0 corresponde a Python/Docker 0.8.14.
+
+## V8.14.0 — Verification snapshot storage diagnostics
+
+Adds a read-only `history snapshots diagnostics` CLI report using the existing snapshot validator and canonical digest. It reports validation/schema counts, available UTC creation range, privacy-safe findings, and an optional non-destructive age preview. Missing catalogs are distinguished from empty catalogs; local digest validity does not imply authenticity. Product V8.14.0 maps to Python/Docker 0.8.14.
+
+## V8.14.0 — Diagnósticos del almacenamiento de snapshots de verificación
+
+Agrega el informe CLI de solo lectura `history snapshots diagnostics`, reutilizando el validador de snapshots y el digest canónico existentes. Informa conteos de validación/esquema, rango UTC disponible, hallazgos privados y una vista previa de antigüedad no destructiva. Distingue catálogos ausentes de catálogos vacíos; un digest local válido no implica autenticidad. V8.14.0 corresponde a Python/Docker 0.8.14.
+
 ## V8.13.0 — Persisted verification history summary snapshots
 
 Adds optional immutable aggregate snapshots in the existing local verification-history SQLite store, with normalized filters, UTC timestamps, canonical SHA-256 consistency digests, list/show, and compatibility-checked comparison. Older stores remain readable; snapshots contain no source rows or filenames. Digests do not prove authenticity or prevent privileged rewriting. Product V8.13.0 maps to Python/Docker 0.8.13.

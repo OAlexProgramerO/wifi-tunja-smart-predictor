@@ -1,3 +1,19 @@
+## V8.14.0 — Verification snapshot storage diagnostics
+
+Adds a read-only CLI diagnostic for snapshot storage, validation states, schema versions, timestamps, and an optional age preview. No storage writes or cleanup are performed. Product V8.14.0 maps to Python/Docker 0.8.14.
+
+## V8.14.0 — Diagnósticos del almacenamiento de snapshots de verificación
+
+Agrega diagnósticos CLI de solo lectura para el almacén de snapshots, estados, versiones de esquema, fechas y vista previa opcional de antigüedad. No escribe ni limpia datos. V8.14.0 corresponde a Python/Docker 0.8.14.
+
+## V8.14.0 — Verification snapshot storage diagnostics
+
+Adds a read-only CLI diagnostic for snapshot storage, validation states, schema versions, timestamps, and an optional age preview. No storage writes or cleanup are performed. Product V8.14.0 maps to Python/Docker 0.8.14.
+
+## V8.14.0 — Diagnósticos del almacenamiento de snapshots de verificación
+
+Agrega diagnósticos CLI de solo lectura para el almacén de snapshots, estados, versiones de esquema, fechas y vista previa opcional de antigüedad. No escribe ni limpia datos. V8.14.0 corresponde a Python/Docker 0.8.14.
+
 ## V8.13.0 — Persisted verification history summary snapshots
 
 Adds optional immutable aggregate snapshots to the existing SQLite store. Listing/detail reads validate canonical SHA-256 digests; comparisons require identical normalized filter scope. Digests provide local consistency checks only. Product V8.13.0 maps to Python/Docker 0.8.13.

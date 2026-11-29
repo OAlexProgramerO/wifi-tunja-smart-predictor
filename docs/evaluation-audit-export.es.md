@@ -127,3 +127,16 @@ python scripts/verify_audit_export.py history snapshots compare ID_ANTERIOR ID_N
 ```
 
 Cada lectura valida el esquema, la consistencia de agregados y el digest. IDs ausentes, datos malformados, esquemas desconocidos y digests distintos generan un error CLI; nunca se reparan snapshots. Solo se comparan snapshots con el mismo esquema y filtros normalizados idénticos de resultado/fecha. `INCOMPATIBLE` explica diferencias de alcance; `COMPARED` informa solo diferencias agregadas. El digest detecta inconsistencias locales, pero no prueba autenticidad ni impide que un operador privilegiado reescriba el contenido y su digest. Los snapshots son metadatos locales de verificación, separados de resultados ML sintéticos y datos descriptivos oficiales MinTIC.
+
+## Diagnósticos del almacenamiento de snapshots (V8.14)
+
+Ejecute un informe de solo lectura, con vista previa opcional de antigüedad:
+
+```powershell
+python scripts/verify_audit_export.py history snapshots diagnostics --store historial.sqlite
+python scripts/verify_audit_export.py history snapshots diagnostics --store historial.sqlite --older-than-days 90
+```
+
+El JSON determinista incluye la hora UTC de generación, disponibilidad del catálogo, total, conteos por esquema y estado de validación, digests validados, rango de creación disponible y hallazgos agregados privados. Los estados son `VALID`, `INVALID`, `UNREADABLE`, `UNSUPPORTED_VERSION` e `INCOMPLETE`. La vista previa informa el corte UTC, cantidad de registros anteriores al corte por estado y marcas de tiempo ausentes/inválidas; nunca elimina ni cambia registros. Los diagnósticos usan SQLite de solo lectura y el mismo validador/digest que las consultas de detalle y listado. Un almacén o catálogo ausente devuelve `catalog_status: UNAVAILABLE` (código `2`); un diagnóstico completado devuelve `0`, aunque encuentre datos inválidos o versiones desconocidas. Una antigüedad inválida produce error CLI. Un digest local `VALID` indica consistencia según la serialización canónica documentada, no autenticidad, no repudio ni almacenamiento invulnerable. El informe no mide calidad del modelo ni demanda/rendimiento WiFi.
+
+Los campos incluyen `diagnostics_schema_version`, `generated_at_utc`, `catalog_status`, `total_snapshot_count`, `snapshot_schema_version_counts`, `validation_status_counts`, `valid_digest_count`, `invalid_or_digest_mismatched_count`, `unreadable_snapshot_count`, `incomplete_snapshot_count`, `unsupported_version_count`, `creation_time_range_utc`, `retention_preview` y `findings`. El objeto de retención contiene `status`, `older_than_days`, `cutoff_utc`, `older_snapshot_count`, `older_validation_status_counts`, `timestamp_missing_count` y `timestamp_invalid_count`. Esquemas que no pueden representarse con seguridad se agrupan bajo `unrecognized`; los hallazgos contienen solo códigos/conteos agregados y explicaciones fijas, nunca IDs, payloads JSON, nombres de archivo ni digests.

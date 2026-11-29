@@ -127,3 +127,16 @@ python scripts/verify_audit_export.py history snapshots compare OLDER_ID NEWER_I
 ```
 
 Every read validates the schema, aggregate consistency, and digest. Missing IDs, malformed data, unsupported schemas, and digest mismatches return a CLI history error; snapshots are never repaired. Comparison is permitted only for matching snapshot schema and identical normalized result/date filters. `INCOMPATIBLE` explains scope mismatches; `COMPARED` reports aggregate deltas only. A snapshot digest detects local inconsistency but does not prove authenticity or prevent a privileged database operator from rewriting both payload and digest. Snapshots remain local verification metadata, separate from synthetic ML results and official MinTIC descriptive data.
+
+## Snapshot storage diagnostics (V8.14)
+
+Run a read-only diagnostic report with an optional retention preview:
+
+```powershell
+python scripts/verify_audit_export.py history snapshots diagnostics --store history.sqlite
+python scripts/verify_audit_export.py history snapshots diagnostics --store history.sqlite --older-than-days 90
+```
+
+The deterministic JSON report includes a UTC generation time, catalog availability, total count, counts by snapshot schema and validation state, digest validation count, available creation-time range, and privacy-safe aggregate findings. Validation states are `VALID`, `INVALID`, `UNREADABLE`, `UNSUPPORTED_VERSION`, and `INCOMPLETE`. The optional age preview reports its UTC cutoff, older-record counts by state, and missing/invalid timestamps; it never deletes or changes records. Diagnostics use read-only SQLite access and the same snapshot validator/digest implementation used by listing and detail reads. Missing stores/catalogs are reported as `catalog_status: UNAVAILABLE` (exit `2`); completed diagnostics return `0`, even when they find invalid or unsupported records. Invalid age arguments return a CLI error. A `VALID` local digest indicates consistency under the documented canonical serialization, not authenticity, non-repudiation, or tamper-proof storage. The report does not measure model quality or WiFi demand/performance.
+
+Report fields include `diagnostics_schema_version`, `generated_at_utc`, `catalog_status`, `total_snapshot_count`, `snapshot_schema_version_counts`, `validation_status_counts`, `valid_digest_count`, `invalid_or_digest_mismatched_count`, `unreadable_snapshot_count`, `incomplete_snapshot_count`, `unsupported_version_count`, `creation_time_range_utc`, `retention_preview`, and `findings`. The retention object contains `status`, `older_than_days`, `cutoff_utc`, `older_snapshot_count`, `older_validation_status_counts`, `timestamp_missing_count`, and `timestamp_invalid_count`. Schema values that cannot safely be represented are grouped under `unrecognized`; findings contain aggregate codes/counts and static explanations only, never snapshot IDs, JSON payloads, filenames, or digests.
