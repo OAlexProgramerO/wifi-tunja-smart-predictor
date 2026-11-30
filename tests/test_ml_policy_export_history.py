@@ -30,6 +30,7 @@ from wifi_tunja_smart_predictor.experiments.ml_policy_export_history import (
     list_verification_history_summary_snapshots,
     render_history_csv,
     render_history_json,
+    render_snapshot_diagnostics_csv,
     save_verification_history,
     summarize_verification_history,
 )
@@ -55,7 +56,7 @@ def _write_pair(tmp_path: Path, export_format: str = "json"):
                     "policy_id": "policy-1",
                     "policy_version": 1,
                     "provenance": {
-                        "project_version": "0.8.14",
+                        "project_version": "0.8.15",
                         "task": "classification",
                         "dataset_kind": "synthetic",
                         "dataset_fingerprint_algorithm": "sha256",
@@ -1023,3 +1024,193 @@ def test_snapshot_diagnostics_reports_unavailable_store_and_cli_exit_codes(tmp_p
     )
     assert invalid_age.returncode == 3
     assert "older_than_days" in invalid_age.stderr
+
+
+def test_snapshot_diagnostics_csv_is_normalized_deterministic_and_private(tmp_path):
+    store = tmp_path / "history.sqlite"
+    _diagnostic_snapshot(store, "2026-11-28T12:00:00+00:00")
+    before = store.read_bytes()
+    report = diagnose_verification_history_summary_snapshots(
+        store, generated_at_utc="2026-11-29T00:00:00Z", older_than_days=90
+    )
+    csv_text = render_snapshot_diagnostics_csv(report)
+    assert csv_text.splitlines()[0] == (
+        "report_schema_version,generated_at_utc,section,category,count,status,detail"
+    )
+    assert "\r" not in csv_text
+    assert render_snapshot_diagnostics_csv(report) == csv_text
+    rows = list(csv.DictReader(io.StringIO(csv_text, newline="")))
+    assert rows[0]["section"] == "catalog"
+    assert rows[0]["count"] == "1"
+    assert [row["category"] for row in rows if row["section"] == "validation_status"] == [
+        "INCOMPLETE",
+        "INVALID",
+        "UNREADABLE",
+        "UNSUPPORTED_VERSION",
+        "VALID",
+    ]
+    assert "private-source" not in csv_text
+    assert "verification-" not in csv_text
+    assert store.read_bytes() == before
+
+
+def test_snapshot_diagnostics_cli_exports_json_csv_and_refuses_overwrite(tmp_path):
+    script = Path(__file__).parents[1] / "scripts" / "verify_audit_export.py"
+    store = tmp_path / "history.sqlite"
+    _diagnostic_snapshot(store, "2026-11-28T12:00:00+00:00")
+    before = store.read_bytes()
+
+    json_stdout = subprocess.run(
+        [sys.executable, str(script), "history", "snapshots", "diagnostics", "--store", str(store)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    json_explicit = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "diagnostics",
+            "--store",
+            str(store),
+            "--format",
+            "json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert json_stdout.returncode == json_explicit.returncode == 0
+    stdout_report = json.loads(json_stdout.stdout)
+    explicit_report = json.loads(json_explicit.stdout)
+    assert (
+        stdout_report["diagnostics_schema_version"] == explicit_report["diagnostics_schema_version"]
+    )
+    assert stdout_report["catalog_status"] == explicit_report["catalog_status"]
+    assert stdout_report["validation_status_counts"] == explicit_report["validation_status_counts"]
+
+    csv_stdout = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "diagnostics",
+            "--store",
+            str(store),
+            "--format",
+            "csv",
+        ],
+        capture_output=True,
+        check=False,
+    )
+    assert csv_stdout.returncode == 0
+    assert csv_stdout.stdout.decode("utf-8").startswith(
+        "report_schema_version,generated_at_utc,section,category,count,status,detail\n"
+    )
+
+    output_file = tmp_path / "diagnostics.json"
+    saved = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "diagnostics",
+            "--store",
+            str(store),
+            "--format",
+            "json",
+            "--output",
+            str(output_file),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert saved.returncode == 0
+    assert json.loads(output_file.read_text(encoding="utf-8"))["catalog_status"] == "AVAILABLE"
+    refused = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "diagnostics",
+            "--store",
+            str(store),
+            "--output",
+            str(output_file),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert refused.returncode == 3
+    assert "already exists" in refused.stderr
+
+    csv_file = tmp_path / "diagnostics.csv"
+    saved_csv = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "diagnostics",
+            "--store",
+            str(store),
+            "--format",
+            "csv",
+            "--output",
+            str(csv_file),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert saved_csv.returncode == 0
+    assert csv_file.read_bytes().startswith(b"report_schema_version,generated_at_utc,section")
+    assert store.read_bytes() == before
+
+
+def test_snapshot_diagnostics_cli_rejects_invalid_format_and_output_parent(tmp_path):
+    script = Path(__file__).parents[1] / "scripts" / "verify_audit_export.py"
+    store = tmp_path / "history.sqlite"
+    _diagnostic_snapshot(store, "2026-11-28T12:00:00+00:00")
+    invalid_format = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "diagnostics",
+            "--store",
+            str(store),
+            "--format",
+            "xml",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert invalid_format.returncode == 2
+    write_error = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "diagnostics",
+            "--store",
+            str(store),
+            "--output",
+            str(tmp_path / "missing-parent" / "report.json"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert write_error.returncode == 3
+    assert "History output error" in write_error.stderr
