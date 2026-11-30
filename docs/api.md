@@ -67,6 +67,8 @@ V8.13 adds local CLI summary snapshots: `history snapshot --store FILE [filters]
 
 V8.14 adds read-only `history snapshots diagnostics --store FILE [--older-than-days N]`. It reports aggregate validation states, schema-version counts, timestamps, and an optional non-destructive age preview. Missing/unavailable catalogs return exit code `2`; completed diagnostics return `0`, including when snapshot findings are present. See the audit export guide for report fields and limitations.
 
+V8.15 preserves JSON as the diagnostics default and supports `--format json|csv`, `--output FILE`, or stdout. CSV has fixed scalar columns and deterministic row ordering. Output files are created exclusively; existing files are never overwritten and parent directories must exist. See the audit export guide.
+
 Start with `uvicorn api.main:app --reload --port 8000`; interactive OpenAPI is at `/docs`.
 
 - `GET /health` reports that the API process is responding and returns the installed application version. It does not claim models are usable.

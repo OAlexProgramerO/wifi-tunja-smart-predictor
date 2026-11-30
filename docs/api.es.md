@@ -28,6 +28,8 @@ V8.13 agrega snapshots locales por CLI: `history snapshot --store ARCHIVO [filtr
 
 V8.14 agrega `history snapshots diagnostics --store ARCHIVO [--older-than-days N]` de solo lectura. Informa estados de validación agregados, conteos por esquema, marcas de tiempo y vista previa de antigüedad sin modificaciones. Un catálogo ausente/no disponible devuelve código `2`; un diagnóstico completado devuelve `0`, incluso si encuentra hallazgos. Consulte la guía de exportación para campos y límites.
 
+V8.15 conserva JSON como formato predeterminado y admite `--format json|csv`, `--output ARCHIVO` o salida estándar. CSV usa columnas escalares fijas y orden determinista. Los archivos se crean en modo exclusivo; no se sobrescriben y la carpeta padre debe existir. Consulte la guía de exportación.
+
 La API principal corre en el puerto 8000; Swagger está disponible en `/docs`.
 
 - `GET /architecture/diagnostics` devuelve responsabilidades de componentes y comprobaciones de estado sanitizadas. Distingue servicios sin verificar/datos no disponibles de fallos confirmados. No inspecciona el estado del daemon Docker; consulte la [guía de arquitectura](architecture.md).

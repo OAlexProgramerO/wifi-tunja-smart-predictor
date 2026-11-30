@@ -1,3 +1,11 @@
+## V8.15.0 — Snapshot diagnostics report export
+
+Adds deterministic JSON and normalized CSV export for existing read-only snapshot diagnostics, to stdout or a new output file. Existing files are not overwritten; CSV uses stable scalar columns and row order. Exports reuse the existing diagnostics calculation and do not modify SQLite. Product V8.15.0 maps to Python/Docker 0.8.15.
+
+## V8.15.0 — Exportación del informe de diagnóstico de snapshots
+
+Agrega exportación determinista JSON y CSV normalizado para los diagnósticos existentes de solo lectura, hacia salida estándar o un archivo nuevo. No sobrescribe archivos; CSV usa columnas escalares y filas estables. La exportación reutiliza el cálculo existente y no modifica SQLite. V8.15.0 corresponde a Python/Docker 0.8.15.
+
 ## V8.14.0 — Verification snapshot storage diagnostics
 
 Adds a read-only history snapshots diagnostics CLI report using the existing snapshot validator and canonical digest. It reports validation/schema counts, available UTC creation range, privacy-safe findings, and an optional non-destructive age preview. Missing catalogs are distinguished from empty catalogs; local digest validity does not imply authenticity. Product V8.14.0 maps to Python/Docker 0.8.14.

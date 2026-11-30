@@ -1,3 +1,11 @@
+## V8.15.0 — Snapshot diagnostics report export
+
+Adds optional deterministic JSON/CSV output for snapshot diagnostics. Output files are created exclusively; no database changes are made. Product V8.15.0 maps to Python/Docker 0.8.15.
+
+## V8.15.0 — Exportación del informe de diagnóstico de snapshots
+
+Agrega salida JSON/CSV determinista opcional para diagnósticos. Los archivos se crean en modo exclusivo; no hay cambios a la base. V8.15.0 corresponde a Python/Docker 0.8.15.
+
 ## V8.14.0 — Verification snapshot storage diagnostics
 
 Adds a read-only CLI diagnostic for snapshot storage, validation states, schema versions, timestamps, and an optional age preview. No storage writes or cleanup are performed. Product V8.14.0 maps to Python/Docker 0.8.14.
