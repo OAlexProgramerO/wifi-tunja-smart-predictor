@@ -55,6 +55,15 @@ SUMMARY_CSV_FIELDS = (
     "date_range_from_utc",
     "date_range_to_utc",
 )
+SNAPSHOT_DIAGNOSTICS_CSV_FIELDS = (
+    "report_schema_version",
+    "generated_at_utc",
+    "section",
+    "category",
+    "count",
+    "status",
+    "detail",
+)
 _SCHEMA_VERSION_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z._-]{0,39}$")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _COLUMNS = (
@@ -1022,6 +1031,69 @@ def _snapshot_diagnostics_report(
     }
 
 
+def render_snapshot_diagnostics_csv(report: dict[str, Any]) -> str:
+    """Render diagnostics as deterministic normalized rows with no nested values."""
+    output = io.StringIO(newline="")
+    writer = csv.DictWriter(
+        output,
+        fieldnames=SNAPSHOT_DIAGNOSTICS_CSV_FIELDS,
+        lineterminator="\n",
+        extrasaction="raise",
+    )
+    writer.writeheader()
+    version = report["diagnostics_schema_version"]
+    generated = report["generated_at_utc"]
+
+    def row(
+        section: str, category: str = "", count: int | str = "", status: str = "", detail: str = ""
+    ) -> None:
+        writer.writerow(
+            {
+                "report_schema_version": version,
+                "generated_at_utc": generated,
+                "section": section,
+                "category": category,
+                "count": count,
+                "status": status,
+                "detail": detail,
+            }
+        )
+
+    row("catalog", "snapshots", report["total_snapshot_count"], report["catalog_status"])
+    for status, count in sorted(report["validation_status_counts"].items()):
+        row("validation_status", status, count)
+    for schema, count in sorted(report["snapshot_schema_version_counts"].items()):
+        row("snapshot_schema_version", schema, count)
+    for category in (
+        "valid_digest_count",
+        "invalid_or_digest_mismatched_count",
+        "unreadable_snapshot_count",
+        "incomplete_snapshot_count",
+        "unsupported_version_count",
+    ):
+        row("validation_total", category, report[category])
+    date_range = report["creation_time_range_utc"] or {}
+    row("creation_time_range", "earliest", detail=date_range.get("earliest", ""))
+    row("creation_time_range", "latest", detail=date_range.get("latest", ""))
+    retention = report["retention_preview"]
+    if retention is not None:
+        row("retention", "older_than_days", retention["older_than_days"], retention["status"])
+        row("retention", "cutoff_utc", detail=retention["cutoff_utc"])
+        row("retention", "older_snapshot_count", retention["older_snapshot_count"])
+        row("retention", "timestamp_missing_count", retention["timestamp_missing_count"])
+        row("retention", "timestamp_invalid_count", retention["timestamp_invalid_count"])
+        for status, count in sorted(retention["older_validation_status_counts"].items()):
+            row("retention_validation_status", status, count)
+    for finding in report["findings"]:
+        row(
+            "finding",
+            finding["code"],
+            finding.get("count", ""),
+            detail=finding["message"],
+        )
+    return output.getvalue()
+
+
 def check_verification_history_integrity(
     path: str | Path,
     *,
@@ -1274,6 +1346,8 @@ def history_cli_main(argv: list[str]) -> int:
     )
     snapshot_diagnostics.add_argument("--store", required=True, type=Path)
     snapshot_diagnostics.add_argument("--older-than-days", type=int)
+    snapshot_diagnostics.add_argument("--format", choices=("json", "csv"), default="json")
+    snapshot_diagnostics.add_argument("--output", type=Path)
     try:
         args = parser.parse_args(argv)
         if args.command == "list":
@@ -1329,7 +1403,20 @@ def history_cli_main(argv: list[str]) -> int:
             print(render_history_json(report), end="")
             return 0 if report["status"] == "COMPARED" else 1
         if args.command == "snapshots" and args.snapshot_command == "diagnostics":
-            print(render_history_json(report), end="")
+            output = (
+                render_snapshot_diagnostics_csv(report)
+                if args.format == "csv"
+                else render_history_json(report)
+            )
+            if args.output is not None:
+                if args.output.exists():
+                    raise OSError(f"Output file already exists: {args.output}")
+                with args.output.open("x", encoding="utf-8", newline="") as output_file:
+                    output_file.write(output)
+            elif args.format == "csv":
+                sys.stdout.buffer.write(output.encode("utf-8"))
+            else:
+                print(output, end="")
             return 0 if report["catalog_status"] == "AVAILABLE" else 2
         output = (
             render_history_csv(report)
