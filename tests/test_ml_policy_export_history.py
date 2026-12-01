@@ -21,6 +21,7 @@ from wifi_tunja_smart_predictor.experiments.ml_policy_export_history import (
     VerificationHistoryError,
     build_verification_history_record,
     check_verification_history_integrity,
+    compare_snapshot_diagnostics_reports,
     compare_verification_history_summary_snapshots,
     create_verification_history_summary_snapshot,
     diagnose_verification_history_summary_snapshots,
@@ -56,7 +57,7 @@ def _write_pair(tmp_path: Path, export_format: str = "json"):
                     "policy_id": "policy-1",
                     "policy_version": 1,
                     "provenance": {
-                        "project_version": "0.8.15",
+                        "project_version": "0.8.16",
                         "task": "classification",
                         "dataset_kind": "synthetic",
                         "dataset_fingerprint_algorithm": "sha256",
@@ -1214,3 +1215,258 @@ def test_snapshot_diagnostics_cli_rejects_invalid_format_and_output_parent(tmp_p
     )
     assert write_error.returncode == 3
     assert "History output error" in write_error.stderr
+
+
+def _exportable_diagnostics_report(tmp_path: Path):
+    store = tmp_path / "diagnostics-source.sqlite"
+    _diagnostic_snapshot(store, "2026-11-28T12:00:00+00:00")
+    return diagnose_verification_history_summary_snapshots(
+        store, generated_at_utc="2026-11-29T00:00:00Z", older_than_days=90
+    )
+
+
+def test_snapshot_diagnostics_report_comparison_supports_json_csv_and_mixed_formats(tmp_path):
+    report = _exportable_diagnostics_report(tmp_path)
+    report_a = tmp_path / "first.json"
+    report_b = tmp_path / "second.json"
+    report_csv = tmp_path / "third.csv"
+    report_a.write_text(render_history_json(report), encoding="utf-8")
+    report_b.write_text(render_history_json(report), encoding="utf-8")
+    report_csv.write_text(render_snapshot_diagnostics_csv(report), encoding="utf-8")
+    originals = {path: path.read_bytes() for path in (report_a, report_b, report_csv)}
+
+    json_result = compare_snapshot_diagnostics_reports(
+        report_a, report_b, generated_at_utc="2026-11-30T01:00:00-05:00"
+    )
+    csv_result = compare_snapshot_diagnostics_reports(
+        report_csv, report_csv, generated_at_utc="2026-11-30T06:00:00Z"
+    )
+    mixed_result = compare_snapshot_diagnostics_reports(
+        report_a, report_csv, generated_at_utc="2026-11-30T06:00:00Z"
+    )
+    assert json_result["compatibility_status"] == "COMPATIBLE"
+    assert json_result["result_status"] == "IDENTICAL"
+    assert json_result["generated_at_utc"] == "2026-11-30T06:00:00+00:00"
+    assert json_result["counts"]["unavailable"] == 0
+    assert json_result["counts"]["unchanged"] == csv_result["counts"]["unchanged"]
+    assert mixed_result["result_status"] == "IDENTICAL"
+    assert mixed_result["changed"] == []
+    assert mixed_result["sources"]["report_a"]["format"] == "json"
+    assert mixed_result["sources"]["report_b"]["format"] == "csv"
+    assert all(path.read_bytes() == content for path, content in originals.items())
+    serialized = render_history_json(mixed_result)
+    assert str(tmp_path) not in serialized
+    assert "private-source" not in serialized
+    assert "digest_sha256" not in serialized
+
+
+def test_snapshot_diagnostics_report_comparison_finds_added_removed_and_changed_values(tmp_path):
+    before = _exportable_diagnostics_report(tmp_path)
+    before["findings"] = [{"code": "OLD_DIAGNOSTIC", "count": 1, "message": "private ignored"}]
+    after = json.loads(json.dumps(before))
+    after["snapshot_schema_version_counts"]["2.0"] = 1
+    after["validation_status_counts"]["VALID"] += 1
+    after["total_snapshot_count"] += 1
+    after["findings"] = [{"code": "NEW_DIAGNOSTIC", "count": 2, "message": "private ignored"}]
+    first, second = tmp_path / "before.json", tmp_path / "after.json"
+    first.write_text(render_history_json(before), encoding="utf-8")
+    second.write_text(render_history_json(after), encoding="utf-8")
+
+    compared = compare_snapshot_diagnostics_reports(
+        first, second, generated_at_utc="2026-11-30T00:00:00Z"
+    )
+    assert compared["result_status"] == "DIFFERENT"
+    assert any(item["field"] == "snapshot_schema_version_counts.2.0" for item in compared["added"])
+    assert any(item["field"] == "findings.NEW_DIAGNOSTIC.present" for item in compared["added"])
+    assert any(item["field"] == "findings.OLD_DIAGNOSTIC.present" for item in compared["removed"])
+    assert any(item["field"] == "total_snapshot_count" for item in compared["changed"])
+    assert any(item["field"] == "validation_status_counts.VALID" for item in compared["changed"])
+    assert "private ignored" not in render_history_json(compared)
+
+
+def test_snapshot_diagnostics_report_comparison_reports_unavailable_and_incompatible_evidence(
+    tmp_path,
+):
+    report = _exportable_diagnostics_report(tmp_path)
+    report["creation_time_range_utc"] = None
+    unknown = json.loads(json.dumps(report))
+    unknown["diagnostics_schema_version"] = "9.0"
+    missing = json.loads(json.dumps(report))
+    del missing["catalog_status"]
+    source_a, source_b, source_missing = (
+        tmp_path / "available.json",
+        tmp_path / "unknown.json",
+        tmp_path / "missing.json",
+    )
+    source_a.write_text(render_history_json(report), encoding="utf-8")
+    source_b.write_text(render_history_json(unknown), encoding="utf-8")
+    source_missing.write_text(render_history_json(missing), encoding="utf-8")
+    partial = compare_snapshot_diagnostics_reports(
+        source_a, source_a, generated_at_utc="2026-11-30T00:00:00Z"
+    )
+    assert partial["result_status"] == "PARTIAL"
+    assert any(
+        "creation_time_range_utc.earliest" == item["field"] for item in partial["unavailable"]
+    )
+    incompatible = compare_snapshot_diagnostics_reports(source_a, source_b)
+    assert incompatible["compatibility_status"] == "INCOMPATIBLE"
+    assert incompatible["compatibility_findings"][0]["code"] == "UNSUPPORTED_SCHEMA_VERSION"
+    incomplete = compare_snapshot_diagnostics_reports(source_a, source_missing)
+    assert incomplete["compatibility_status"] == "INCOMPATIBLE"
+    assert any(
+        item["code"] == "MISSING_FIELD" and item["report"] == "report_b"
+        for item in incomplete["compatibility_findings"]
+    )
+
+
+def test_snapshot_diagnostics_report_comparison_cli_output_and_errors(tmp_path):
+    script = Path(__file__).parents[1] / "scripts" / "verify_audit_export.py"
+    report = _exportable_diagnostics_report(tmp_path)
+    first, second = tmp_path / "one.json", tmp_path / "two.csv"
+    first.write_text(render_history_json(report), encoding="utf-8")
+    second.write_text(render_snapshot_diagnostics_csv(report), encoding="utf-8")
+    source_bytes = (first.read_bytes(), second.read_bytes())
+    success = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "compare-reports",
+            str(first),
+            str(second),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert success.returncode == 0
+    assert json.loads(success.stdout)["result_status"] == "IDENTICAL"
+
+    output_path = tmp_path / "comparison.json"
+    saved = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "compare-reports",
+            str(first),
+            str(second),
+            "--output",
+            str(output_path),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert saved.returncode == 0
+    assert (
+        json.loads(output_path.read_text(encoding="utf-8"))["compatibility_status"] == "COMPATIBLE"
+    )
+    refused = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "compare-reports",
+            str(first),
+            str(second),
+            "--output",
+            str(output_path),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert refused.returncode == 3
+    assert "already exists" in refused.stderr
+
+    malformed = tmp_path / "malformed.json"
+    malformed.write_text('{"broken":', encoding="utf-8")
+    failed = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "compare-reports",
+            str(malformed),
+            str(second),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert failed.returncode == 3
+    missing_input = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "compare-reports",
+            str(tmp_path / "absent.json"),
+            str(second),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert missing_input.returncode == 3
+
+    no_parent = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "compare-reports",
+            str(first),
+            str(second),
+            "--output",
+            str(tmp_path / "absent-parent" / "out.json"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert no_parent.returncode == 3
+    assert (first.read_bytes(), second.read_bytes()) == source_bytes
+
+    incompatible = json.loads(render_history_json(report))
+    incompatible["diagnostics_schema_version"] = "9.0"
+    incompatible_path = tmp_path / "incompatible.json"
+    incompatible_path.write_text(render_history_json(incompatible), encoding="utf-8")
+    mismatch = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "compare-reports",
+            str(first),
+            str(incompatible_path),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert mismatch.returncode == 1
+    assert json.loads(mismatch.stdout)["result_status"] == "INCOMPATIBLE"
+
+
+def test_snapshot_diagnostics_report_comparison_accepts_utf8_bom_csv(tmp_path):
+    report = _exportable_diagnostics_report(tmp_path)
+    csv_report = tmp_path / "bom-report.csv"
+    csv_report.write_text(render_snapshot_diagnostics_csv(report), encoding="utf-8-sig", newline="")
+    json_report = tmp_path / "report.json"
+    json_report.write_text(render_history_json(report), encoding="utf-8")
+
+    result = compare_snapshot_diagnostics_reports(
+        csv_report, json_report, generated_at_utc="2026-11-30T06:00:00Z"
+    )
+
+    assert result["compatibility_status"] == "COMPATIBLE"
+    assert result["result_status"] == "IDENTICAL"
