@@ -69,6 +69,8 @@ V8.14 adds read-only `history snapshots diagnostics --store FILE [--older-than-d
 
 V8.15 preserves JSON as the diagnostics default and supports `--format json|csv`, `--output FILE`, or stdout. CSV has fixed scalar columns and deterministic row ordering. Output files are created exclusively; existing files are never overwritten and parent directories must exist. See the audit export guide.
 
+V8.16 adds offline `history snapshots compare-reports REPORT_A REPORT_B [--output FILE]` for exported diagnostics JSON/CSV. It normalizes both formats, checks schema/required evidence, and returns deterministic added/removed/changed/unchanged/unavailable scalar comparisons. Exit `1` means incompatible evidence; no database or network is used. See the audit export guide.
+
 Start with `uvicorn api.main:app --reload --port 8000`; interactive OpenAPI is at `/docs`.
 
 - `GET /health` reports that the API process is responding and returns the installed application version. It does not claim models are usable.

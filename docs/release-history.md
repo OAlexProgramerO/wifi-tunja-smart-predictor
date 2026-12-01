@@ -1,3 +1,11 @@
+## V8.16.0 — Offline snapshot diagnostics report comparison
+
+Adds offline, read-only comparison for exported diagnostics JSON/CSV with compatibility checks and deterministic scalar differences. Product V8.16.0 maps to Python/Docker 0.8.16.
+
+## V8.16.0 — Comparación offline de informes de diagnóstico de snapshots
+
+Agrega comparación offline y de solo lectura para diagnósticos JSON/CSV exportados, con validación de compatibilidad y diferencias escalares deterministas. V8.16.0 corresponde a Python/Docker 0.8.16.
+
 ## V8.15.0 — Snapshot diagnostics report export
 
 Adds optional deterministic JSON/CSV output for snapshot diagnostics. Output files are created exclusively; no database changes are made. Product V8.15.0 maps to Python/Docker 0.8.15.

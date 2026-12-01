@@ -150,3 +150,16 @@ python scripts/verify_audit_export.py history snapshots diagnostics --store hist
 ```
 
 CSV uses UTF-8 without a BOM, LF line endings, standard CSV quoting, and these columns in order: `report_schema_version`, `generated_at_utc`, `section`, `category`, `count`, `status`, `detail`. Rows appear in stable order: catalog totals, sorted validation states, sorted schema versions, named validation totals, creation range, retention values/states, then findings in report order. Each cell is scalar; nested objects are expanded into separate rows. Optional values are empty cells. CSV and JSON export only the already-computed diagnostics report and never change SQLite.
+
+## Offline comparison of diagnostics reports (V8.16)
+
+Compare two previously exported V8.14+ diagnostics reports without opening the history database or accessing the network:
+
+```powershell
+python scripts/verify_audit_export.py history snapshots compare-reports before.json after.json
+python scripts/verify_audit_export.py history snapshots compare-reports before.json after.csv --output comparison.json
+```
+
+JSON and CSV reports are normalized to the same allowlisted scalar fields before comparison. The deterministic JSON result includes each source filename (basename only), format, report schema version, a UTC comparison time, compatibility/result status, and sorted lists of `added`, `removed`, `changed`, `unchanged`, and `unavailable` values. Category keys are compared as paths; categories present in only one report are reported as added/removed. Null or absent values are never changed to zero: missing required fields, malformed structure, or unsupported schemas make the comparison `INCOMPATIBLE`; unavailable values are listed with a reason and produce `PARTIAL` results. The comparison timestamp is the only intentionally time-varying field; callers of the Python service can supply it for reproducible reports. The CLI writes JSON to stdout by default or creates a new output file without overwriting an existing one. Exit codes are `0` for compatible comparisons, `1` for incompatible evidence, and `3` for input/output errors (argument syntax errors are handled by argparse).
+
+This comparison reports differences and local consistency checks only. It does not prove report authenticity, tamper-proof storage, model quality, WiFi performance, or real-world network conditions. The comparison runs offline and read-only and does not access SQLite, change input reports, or include report messages, snapshot contents, database paths, or digests in the result.

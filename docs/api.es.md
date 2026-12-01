@@ -30,6 +30,8 @@ V8.14 agrega `history snapshots diagnostics --store ARCHIVO [--older-than-days N
 
 V8.15 conserva JSON como formato predeterminado y admite `--format json|csv`, `--output ARCHIVO` o salida estándar. CSV usa columnas escalares fijas y orden determinista. Los archivos se crean en modo exclusivo; no se sobrescriben y la carpeta padre debe existir. Consulte la guía de exportación.
 
+V8.16 agrega `history snapshots compare-reports INFORME_A INFORME_B [--output ARCHIVO]` offline para diagnósticos JSON/CSV exportados. Normaliza ambos formatos, valida esquema/evidencia requerida y devuelve comparaciones escalares deterministas de valores agregados, eliminados, cambiados, iguales y no disponibles. Código `1` indica evidencia incompatible; no usa base de datos ni red. Consulte la guía de exportación.
+
 La API principal corre en el puerto 8000; Swagger está disponible en `/docs`.
 
 - `GET /architecture/diagnostics` devuelve responsabilidades de componentes y comprobaciones de estado sanitizadas. Distingue servicios sin verificar/datos no disponibles de fallos confirmados. No inspecciona el estado del daemon Docker; consulte la [guía de arquitectura](architecture.md).

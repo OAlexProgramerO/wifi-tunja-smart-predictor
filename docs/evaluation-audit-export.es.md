@@ -150,3 +150,16 @@ python scripts/verify_audit_export.py history snapshots diagnostics --store hist
 ```
 
 CSV usa UTF-8 sin BOM, finales LF, escape CSV estándar y estas columnas en orden: `report_schema_version`, `generated_at_utc`, `section`, `category`, `count`, `status`, `detail`. Las filas tienen orden estable: total del catálogo, estados ordenados, esquemas ordenados, totales de validación, rango de creación, valores/estados de retención y hallazgos en el orden del informe. Cada celda es escalar; los objetos anidados se expanden en filas separadas. Valores opcionales se dejan vacíos. CSV y JSON exportan el informe ya calculado y nunca modifican SQLite.
+
+## Comparación offline de informes de diagnóstico (V8.16)
+
+Compare dos informes V8.14+ exportados previamente, sin abrir la base del historial ni acceder a la red:
+
+```powershell
+python scripts/verify_audit_export.py history snapshots compare-reports antes.json despues.json
+python scripts/verify_audit_export.py history snapshots compare-reports antes.json despues.csv --output comparacion.json
+```
+
+Los informes JSON y CSV se normalizan a los mismos campos escalares permitidos. El resultado JSON determinista incluye nombre de cada archivo (solo nombre base), formato, versión de esquema, hora UTC de comparación, estado de compatibilidad/resultado y listas ordenadas de valores `added`, `removed`, `changed`, `unchanged` y `unavailable`. Las categorías se comparan por ruta; las que aparecen solo en un informe se indican como agregadas o eliminadas. Los valores nulos o ausentes nunca se convierten en cero: campos requeridos ausentes, estructura malformada o esquemas no soportados producen `INCOMPATIBLE`; los valores no disponibles aparecen con motivo y generan resultados `PARTIAL`. La hora de comparación es el único campo variable por tiempo; el servicio Python permite fijarla para reproducir el informe. El CLI escribe JSON a salida estándar o crea un archivo nuevo sin sobrescribir uno existente. Los códigos son `0` para comparaciones compatibles, `1` para evidencia incompatible y `3` para errores de lectura/escritura (errores de sintaxis los maneja argparse).
+
+La comparación informa diferencias y comprobaciones de consistencia local únicamente. No prueba autenticidad, almacenamiento a prueba de cambios, calidad del modelo, rendimiento WiFi ni condiciones reales de red. Funciona offline y en modo de solo lectura; no usa SQLite, no cambia archivos de entrada ni incluye mensajes de hallazgos, contenido de snapshots, rutas de base de datos o digests en el resultado.

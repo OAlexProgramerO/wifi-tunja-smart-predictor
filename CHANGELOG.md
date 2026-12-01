@@ -1,3 +1,11 @@
+## V8.16.0 — Offline snapshot diagnostics report comparison
+
+Adds offline comparison of exported diagnostics JSON/CSV reports. Both formats normalize to allowlisted scalar fields; reports include compatibility, added/removed/changed/unchanged/unavailable values, and source metadata. Missing evidence is not treated as zero. The command is read-only and does not use SQLite or a network. Product V8.16.0 maps to Python/Docker 0.8.16.
+
+## V8.16.0 — Comparación offline de informes de diagnóstico de snapshots
+
+Agrega comparación offline de informes JSON/CSV exportados. Ambos formatos se normalizan a campos escalares permitidos; el informe incluye compatibilidad, valores agregados/eliminados/cambiados/iguales/no disponibles y metadatos de origen. La evidencia faltante no se considera cero. El comando es de solo lectura y no usa SQLite ni red. V8.16.0 corresponde a Python/Docker 0.8.16.
+
 ## V8.15.0 — Snapshot diagnostics report export
 
 Adds deterministic JSON and normalized CSV export for existing read-only snapshot diagnostics, to stdout or a new output file. Existing files are not overwritten; CSV uses stable scalar columns and row order. Exports reuse the existing diagnostics calculation and do not modify SQLite. Product V8.15.0 maps to Python/Docker 0.8.15.
