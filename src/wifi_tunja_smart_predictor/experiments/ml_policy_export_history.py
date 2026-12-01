@@ -64,6 +64,22 @@ SNAPSHOT_DIAGNOSTICS_CSV_FIELDS = (
     "status",
     "detail",
 )
+SNAPSHOT_DIAGNOSTICS_REPORT_FIELDS = {
+    "diagnostics_schema_version",
+    "generated_at_utc",
+    "catalog_status",
+    "total_snapshot_count",
+    "snapshot_schema_version_counts",
+    "validation_status_counts",
+    "valid_digest_count",
+    "invalid_or_digest_mismatched_count",
+    "unreadable_snapshot_count",
+    "incomplete_snapshot_count",
+    "unsupported_version_count",
+    "creation_time_range_utc",
+    "retention_preview",
+    "findings",
+}
 _SCHEMA_VERSION_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z._-]{0,39}$")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _COLUMNS = (
@@ -1094,6 +1110,497 @@ def render_snapshot_diagnostics_csv(report: dict[str, Any]) -> str:
     return output.getvalue()
 
 
+def _comparison_count(value: Any) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int) and value >= 0:
+        return value
+    if isinstance(value, str) and value.isdecimal():
+        return int(value)
+    return None
+
+
+def _comparison_timestamp(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        return _timestamp(value)
+    except VerificationHistoryError:
+        return None
+
+
+def _comparison_schema_version(value: Any) -> str | None:
+    if isinstance(value, str) and _SCHEMA_VERSION_RE.fullmatch(value):
+        return value
+    return None
+
+
+def _comparison_category(value: Any) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9._-]{1,64}", value) is not None
+
+
+def _add_report_consistency_issues(values: dict[str, Any], issues: list[str]) -> None:
+    total = values.get("total_snapshot_count")
+    statuses = {
+        status: values.get(f"validation_status_counts.{status}")
+        for status in ("VALID", "INVALID", "UNREADABLE", "UNSUPPORTED_VERSION", "INCOMPLETE")
+    }
+    if isinstance(total, int) and all(isinstance(value, int) for value in statuses.values()):
+        if sum(statuses.values()) != total:
+            issues.append("INCONSISTENT_VALIDATION_TOTALS")
+    for report_field, status in (
+        ("invalid_or_digest_mismatched_count", "INVALID"),
+        ("unreadable_snapshot_count", "UNREADABLE"),
+        ("unsupported_version_count", "UNSUPPORTED_VERSION"),
+        ("incomplete_snapshot_count", "INCOMPLETE"),
+    ):
+        count = values.get(report_field)
+        status_count = statuses.get(status)
+        if isinstance(count, int) and isinstance(status_count, int) and count != status_count:
+            issues.append("INCONSISTENT_VALIDATION_TOTALS")
+    valid_digests = values.get("valid_digest_count")
+    if isinstance(total, int) and isinstance(valid_digests, int) and valid_digests > total:
+        issues.append("INCONSISTENT_DIGEST_TOTAL")
+
+
+def _put_comparison_count(
+    values: dict[str, Any], issues: list[str], field: str, value: Any
+) -> None:
+    parsed = _comparison_count(value)
+    if parsed is None:
+        issues.append(f"INVALID_COUNT:{field}")
+    else:
+        values[field] = parsed
+
+
+def _normalize_diagnostics_json(report: Any) -> dict[str, Any]:
+    issues: list[str] = []
+    values: dict[str, Any] = {}
+    if not isinstance(report, dict):
+        raise VerificationHistoryError("Diagnostics JSON report must contain an object.")
+    missing = SNAPSHOT_DIAGNOSTICS_REPORT_FIELDS - set(report)
+    if missing:
+        issues.extend(f"MISSING_FIELD:{field}" for field in sorted(missing))
+    if set(report) - SNAPSHOT_DIAGNOSTICS_REPORT_FIELDS:
+        issues.append("UNSUPPORTED_REPORT_FIELDS")
+    raw_schema = report.get("diagnostics_schema_version")
+    schema = _comparison_schema_version(raw_schema)
+    if schema is None:
+        issues.append("MISSING_OR_INVALID:diagnostics_schema_version")
+    generated_at = _comparison_timestamp(report.get("generated_at_utc"))
+    if generated_at is None:
+        issues.append("INVALID_GENERATED_AT_UTC")
+
+    for key in ("catalog_status",):
+        value = report.get(key)
+        if value in {"AVAILABLE", "UNAVAILABLE"}:
+            values[key] = value
+        else:
+            issues.append(f"MISSING_OR_INVALID:{key}")
+    for key in (
+        "total_snapshot_count",
+        "valid_digest_count",
+        "invalid_or_digest_mismatched_count",
+        "unreadable_snapshot_count",
+        "incomplete_snapshot_count",
+        "unsupported_version_count",
+    ):
+        if key in report:
+            _put_comparison_count(values, issues, key, report[key])
+    for group in ("snapshot_schema_version_counts", "validation_status_counts"):
+        mapping = report.get(group)
+        if isinstance(mapping, dict):
+            for category, count in sorted(mapping.items(), key=lambda item: str(item[0])):
+                if not _comparison_category(category):
+                    issues.append(f"INVALID_CATEGORY:{group}")
+                    continue
+                _put_comparison_count(values, issues, f"{group}.{category}", count)
+        elif group in report:
+            issues.append(f"INVALID_MAPPING:{group}")
+    for status in ("VALID", "INVALID", "UNREADABLE", "UNSUPPORTED_VERSION", "INCOMPLETE"):
+        if f"validation_status_counts.{status}" not in values:
+            issues.append(f"MISSING_CATEGORY:validation_status_counts.{status}")
+    date_range = report.get("creation_time_range_utc")
+    if date_range is None:
+        values["creation_time_range_utc.earliest"] = None
+        values["creation_time_range_utc.latest"] = None
+    elif isinstance(date_range, dict):
+        if set(date_range) != {"earliest", "latest"}:
+            issues.append("INVALID_MAPPING:creation_time_range_utc")
+        for key in ("earliest", "latest"):
+            value = date_range.get(key)
+            normalized = _comparison_timestamp(value) if value is not None else None
+            if value is not None and normalized is None:
+                issues.append(f"INVALID_TIMESTAMP:creation_time_range_utc.{key}")
+            values[f"creation_time_range_utc.{key}"] = normalized
+    elif "creation_time_range_utc" in report:
+        issues.append("INVALID_MAPPING:creation_time_range_utc")
+
+    retention = report.get("retention_preview")
+    if retention is None:
+        values["retention_preview.available"] = False
+    elif isinstance(retention, dict):
+        values["retention_preview.available"] = True
+        if retention.get("status") in {"AVAILABLE", "UNAVAILABLE", "PENDING"}:
+            values["retention_preview.status"] = retention["status"]
+        else:
+            issues.append("MISSING_OR_INVALID:retention_preview.status")
+        for key in (
+            "older_than_days",
+            "older_snapshot_count",
+            "timestamp_missing_count",
+            "timestamp_invalid_count",
+        ):
+            if key in retention:
+                _put_comparison_count(values, issues, f"retention_preview.{key}", retention[key])
+            else:
+                issues.append(f"MISSING_FIELD:retention_preview.{key}")
+        cutoff = _comparison_timestamp(retention.get("cutoff_utc"))
+        if cutoff is None:
+            issues.append("MISSING_OR_INVALID:retention_preview.cutoff_utc")
+        else:
+            values["retention_preview.cutoff_utc"] = cutoff
+        old_statuses = retention.get("older_validation_status_counts")
+        if isinstance(old_statuses, dict):
+            for category, count in sorted(old_statuses.items(), key=lambda item: str(item[0])):
+                if isinstance(category, str) and category:
+                    _put_comparison_count(
+                        values, issues, f"retention_preview.status_counts.{category}", count
+                    )
+                else:
+                    issues.append("INVALID_CATEGORY:retention_preview.status_counts")
+        else:
+            issues.append("MISSING_OR_INVALID:retention_preview.older_validation_status_counts")
+    elif "retention_preview" in report:
+        issues.append("INVALID_MAPPING:retention_preview")
+
+    findings = report.get("findings")
+    if isinstance(findings, list):
+        seen: set[str] = set()
+        for finding in findings:
+            if not isinstance(finding, dict) or not isinstance(finding.get("code"), str):
+                issues.append("INVALID_FINDING")
+                continue
+            code = finding["code"]
+            if not re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", code) or code in seen:
+                issues.append("INVALID_FINDING_CATEGORY")
+                continue
+            seen.add(code)
+            values[f"findings.{code}.present"] = True
+            if "count" in finding:
+                _put_comparison_count(values, issues, f"findings.{code}.count", finding["count"])
+    elif "findings" in report:
+        issues.append("INVALID_MAPPING:findings")
+
+    _add_report_consistency_issues(values, issues)
+    return {
+        "schema_version": schema if isinstance(schema, str) else None,
+        "generated_at_utc": generated_at,
+        "values": values,
+        "issues": sorted(set(issues)),
+    }
+
+
+def _normalize_diagnostics_csv(text: str) -> dict[str, Any]:
+    reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
+    if reader.fieldnames is None:
+        return {
+            "schema_version": None,
+            "generated_at_utc": None,
+            "values": {},
+            "issues": ["MISSING_CSV_HEADER"],
+        }
+    issues: list[str] = []
+    expected = set(SNAPSHOT_DIAGNOSTICS_CSV_FIELDS)
+    if len(reader.fieldnames) != len(set(reader.fieldnames)):
+        issues.append("DUPLICATE_CSV_COLUMNS")
+    missing_columns = expected - set(reader.fieldnames)
+    if missing_columns:
+        issues.extend(f"MISSING_CSV_COLUMN:{column}" for column in sorted(missing_columns))
+    if set(reader.fieldnames) - expected:
+        issues.append("UNSUPPORTED_CSV_COLUMNS")
+    rows = list(reader)
+    if not rows:
+        issues.append("MISSING_CSV_ROWS")
+    versions = {
+        row.get("report_schema_version") for row in rows if row.get("report_schema_version")
+    }
+    timestamps = {
+        _comparison_timestamp(row.get("generated_at_utc"))
+        for row in rows
+        if row.get("generated_at_utc")
+    }
+    if len(versions) != 1:
+        issues.append("INCONSISTENT_REPORT_SCHEMA_VERSION")
+    if len(timestamps) != 1 or None in timestamps:
+        issues.append("INCONSISTENT_OR_INVALID_GENERATED_AT_UTC")
+    raw_schema = next(iter(versions)) if len(versions) == 1 else None
+    schema = _comparison_schema_version(raw_schema)
+    if raw_schema is not None and schema is None:
+        issues.append("INVALID_REPORT_SCHEMA_VERSION")
+    generated_at = (
+        next(iter(timestamps)) if len(timestamps) == 1 and None not in timestamps else None
+    )
+    values: dict[str, Any] = {}
+    seen: set[str] = set()
+
+    def add_count(path: str, raw: str | None) -> None:
+        if path in seen:
+            issues.append(f"DUPLICATE_CSV_CATEGORY:{path}")
+        seen.add(path)
+        _put_comparison_count(values, issues, path, raw)
+
+    for row in rows:
+        if None in row:
+            issues.append("MALFORMED_CSV_ROW")
+            continue
+        section = row.get("section")
+        category = row.get("category") or ""
+        count = row.get("count")
+        status = row.get("status") or ""
+        detail = row.get("detail") or ""
+        if section == "catalog" and category == "snapshots":
+            if status in {"AVAILABLE", "UNAVAILABLE"}:
+                values["catalog_status"] = status
+            else:
+                issues.append("MISSING_OR_INVALID:catalog_status")
+            add_count("total_snapshot_count", count)
+        elif section == "validation_status":
+            if category in {"VALID", "INVALID", "UNREADABLE", "UNSUPPORTED_VERSION", "INCOMPLETE"}:
+                add_count(f"validation_status_counts.{category}", count)
+            else:
+                issues.append("INVALID_CATEGORY:validation_status")
+        elif section == "snapshot_schema_version":
+            if _comparison_category(category):
+                add_count(f"snapshot_schema_version_counts.{category}", count)
+            else:
+                issues.append("INVALID_CATEGORY:snapshot_schema_version")
+        elif section == "validation_total":
+            if category in {
+                "valid_digest_count",
+                "invalid_or_digest_mismatched_count",
+                "unreadable_snapshot_count",
+                "incomplete_snapshot_count",
+                "unsupported_version_count",
+            }:
+                add_count(category, count)
+            else:
+                issues.append("INVALID_CATEGORY:validation_total")
+        elif section == "creation_time_range":
+            path = f"creation_time_range_utc.{category}"
+            if category not in {"earliest", "latest"}:
+                issues.append("INVALID_CSV_CATEGORY:creation_time_range")
+                continue
+            if path in seen:
+                issues.append(f"DUPLICATE_CSV_CATEGORY:{path}")
+            seen.add(path)
+            parsed = _comparison_timestamp(detail) if detail else None
+            if detail and parsed is None:
+                issues.append(f"INVALID_TIMESTAMP:{path}")
+            values[path] = parsed
+        elif section == "retention":
+            values["retention_preview.available"] = True
+            if category == "older_than_days":
+                add_count("retention_preview.older_than_days", count)
+                if status in {"AVAILABLE", "UNAVAILABLE", "PENDING"}:
+                    values["retention_preview.status"] = status
+                else:
+                    issues.append("MISSING_OR_INVALID:retention_preview.status")
+            elif category == "cutoff_utc":
+                parsed = _comparison_timestamp(detail)
+                if parsed is None:
+                    issues.append("INVALID_TIMESTAMP:retention_preview.cutoff_utc")
+                else:
+                    values["retention_preview.cutoff_utc"] = parsed
+            elif category in {
+                "older_snapshot_count",
+                "timestamp_missing_count",
+                "timestamp_invalid_count",
+            }:
+                add_count(f"retention_preview.{category}", count)
+            else:
+                issues.append("INVALID_CSV_CATEGORY:retention")
+        elif section == "retention_validation_status":
+            add_count(f"retention_preview.status_counts.{category}", count)
+        elif section == "finding":
+            if not re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", category):
+                issues.append("INVALID_FINDING_CATEGORY")
+                continue
+            path = f"findings.{category}.present"
+            if path in seen:
+                issues.append(f"DUPLICATE_CSV_CATEGORY:{path}")
+            seen.add(path)
+            values[path] = True
+            if count:
+                add_count(f"findings.{category}.count", count)
+        else:
+            issues.append("UNSUPPORTED_CSV_SECTION")
+
+    if "retention_preview.available" not in values:
+        values["retention_preview.available"] = False
+    elif values["retention_preview.available"]:
+        retention_required = {
+            "retention_preview.status",
+            "retention_preview.older_than_days",
+            "retention_preview.cutoff_utc",
+            "retention_preview.older_snapshot_count",
+            "retention_preview.timestamp_missing_count",
+            "retention_preview.timestamp_invalid_count",
+        }
+        for path in sorted(retention_required - set(values)):
+            issues.append(f"MISSING_CSV_VALUE:{path}")
+        for status in ("VALID", "INVALID", "UNREADABLE", "UNSUPPORTED_VERSION", "INCOMPLETE"):
+            path = f"retention_preview.status_counts.{status}"
+            if path not in values:
+                issues.append(f"MISSING_CSV_VALUE:{path}")
+    required_paths = {
+        "catalog_status",
+        "total_snapshot_count",
+        "creation_time_range_utc.earliest",
+        "creation_time_range_utc.latest",
+    }
+    required_paths.update(
+        f"validation_status_counts.{status}"
+        for status in ("VALID", "INVALID", "UNREADABLE", "UNSUPPORTED_VERSION", "INCOMPLETE")
+    )
+    required_paths.update(
+        (
+            "valid_digest_count",
+            "invalid_or_digest_mismatched_count",
+            "unreadable_snapshot_count",
+            "incomplete_snapshot_count",
+            "unsupported_version_count",
+        )
+    )
+    for path in sorted(required_paths - set(values)):
+        issues.append(f"MISSING_CSV_VALUE:{path}")
+    _add_report_consistency_issues(values, issues)
+    return {
+        "schema_version": schema,
+        "generated_at_utc": generated_at,
+        "values": values,
+        "issues": sorted(set(issues)),
+    }
+
+
+def _load_diagnostics_report(path: str | Path) -> dict[str, Any]:
+    source = Path(path)
+    try:
+        text = source.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise VerificationHistoryError(f"Cannot read diagnostics report: {exc}") from exc
+    if source.suffix.lower() == ".json" or text.lstrip().startswith("{"):
+        try:
+            normalized = _normalize_diagnostics_json(json.loads(text))
+        except json.JSONDecodeError as exc:
+            raise VerificationHistoryError(f"Malformed diagnostics JSON report: {exc}") from exc
+        report_format = "json"
+    elif source.suffix.lower() == ".csv" or text.lstrip().startswith(
+        ",".join(SNAPSHOT_DIAGNOSTICS_CSV_FIELDS)
+    ):
+        try:
+            normalized = _normalize_diagnostics_csv(text)
+        except csv.Error as exc:
+            raise VerificationHistoryError(f"Malformed diagnostics CSV report: {exc}") from exc
+        report_format = "csv"
+    else:
+        raise VerificationHistoryError("Diagnostics report format must be JSON or CSV.")
+    normalized["source"] = {
+        "filename": source.name,
+        "format": report_format,
+        "report_schema_version": normalized["schema_version"],
+    }
+    return normalized
+
+
+def compare_snapshot_diagnostics_reports(
+    first_path: str | Path,
+    second_path: str | Path,
+    *,
+    generated_at_utc: str | None = None,
+) -> dict[str, Any]:
+    """Compare exported diagnostics offline, returning only allowlisted scalar values."""
+    first = _load_diagnostics_report(first_path)
+    second = _load_diagnostics_report(second_path)
+    generated = _timestamp(generated_at_utc)
+    compatibility_findings = []
+    for label, report in (("report_a", first), ("report_b", second)):
+        if report["schema_version"] != "1.0":
+            compatibility_findings.append({"code": "UNSUPPORTED_SCHEMA_VERSION", "report": label})
+        compatibility_findings.extend(
+            {"code": issue.split(":", 1)[0], "report": label} for issue in report["issues"]
+        )
+    if compatibility_findings:
+        return {
+            "comparison_schema_version": "1.0",
+            "generated_at_utc": generated,
+            "compatibility_status": "INCOMPATIBLE",
+            "result_status": "INCOMPATIBLE",
+            "sources": {"report_a": first["source"], "report_b": second["source"]},
+            "compatibility_findings": sorted(
+                compatibility_findings, key=lambda finding: (finding["report"], finding["code"])
+            ),
+            "counts": {"added": 0, "removed": 0, "changed": 0, "unchanged": 0, "unavailable": 0},
+            "added": [],
+            "removed": [],
+            "changed": [],
+            "unchanged": [],
+            "unavailable": [],
+        }
+
+    before, after = first["values"], second["values"]
+    added: list[dict[str, Any]] = []
+    removed: list[dict[str, Any]] = []
+    changed: list[dict[str, Any]] = []
+    unchanged: list[dict[str, Any]] = []
+    unavailable: list[dict[str, Any]] = []
+    for field in sorted(set(before) | set(after)):
+        if field not in before:
+            added.append({"field": field, "value": after[field]})
+        elif field not in after:
+            removed.append({"field": field, "value": before[field]})
+        elif before[field] is None or after[field] is None:
+            unavailable.append(
+                {
+                    "field": field,
+                    "before": before[field],
+                    "after": after[field],
+                    "reason": "value_unavailable_in_one_or_both_reports",
+                }
+            )
+        elif before[field] == after[field]:
+            unchanged.append({"field": field, "value": before[field]})
+        else:
+            changed.append({"field": field, "before": before[field], "after": after[field]})
+    counts = {
+        "added": len(added),
+        "removed": len(removed),
+        "changed": len(changed),
+        "unchanged": len(unchanged),
+        "unavailable": len(unavailable),
+    }
+    if unavailable:
+        result_status = "PARTIAL"
+    elif added or removed or changed:
+        result_status = "DIFFERENT"
+    else:
+        result_status = "IDENTICAL"
+    return {
+        "comparison_schema_version": "1.0",
+        "generated_at_utc": generated,
+        "compatibility_status": "COMPATIBLE",
+        "result_status": result_status,
+        "sources": {"report_a": first["source"], "report_b": second["source"]},
+        "compatibility_findings": [],
+        "counts": counts,
+        "added": added,
+        "removed": removed,
+        "changed": changed,
+        "unchanged": unchanged,
+        "unavailable": unavailable,
+    }
+
+
 def check_verification_history_integrity(
     path: str | Path,
     *,
@@ -1348,8 +1855,25 @@ def history_cli_main(argv: list[str]) -> int:
     snapshot_diagnostics.add_argument("--older-than-days", type=int)
     snapshot_diagnostics.add_argument("--format", choices=("json", "csv"), default="json")
     snapshot_diagnostics.add_argument("--output", type=Path)
+    snapshot_report_compare = snapshot_commands.add_parser(
+        "compare-reports", help="Compare two exported diagnostics reports offline"
+    )
+    snapshot_report_compare.add_argument("report_a", type=Path)
+    snapshot_report_compare.add_argument("report_b", type=Path)
+    snapshot_report_compare.add_argument("--output", type=Path)
     try:
         args = parser.parse_args(argv)
+        if args.command == "snapshots" and args.snapshot_command == "compare-reports":
+            report = compare_snapshot_diagnostics_reports(args.report_a, args.report_b)
+            output = render_history_json(report)
+            if args.output is not None:
+                if args.output.exists():
+                    raise OSError(f"Output file already exists: {args.output}")
+                with args.output.open("x", encoding="utf-8", newline="") as output_file:
+                    output_file.write(output)
+            else:
+                print(output, end="")
+            return 1 if report["compatibility_status"] == "INCOMPATIBLE" else 0
         if args.command == "list":
             report = list_verification_history(
                 args.store,
