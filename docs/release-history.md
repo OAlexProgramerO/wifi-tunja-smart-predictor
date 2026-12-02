@@ -1,3 +1,10 @@
+## V8.17.0 — Diagnostics comparison reliability
+
+Adds structured incompatibility reasons and safer input errors to offline snapshot diagnostics report comparison. Product V8.17.0 maps to Python/Docker 0.8.17.
+
+## V8.17.0 — Confiabilidad de comparación de diagnósticos
+
+Agrega motivos estructurados de incompatibilidad y errores de entrada más seguros a la comparación offline de diagnósticos. V8.17.0 corresponde a Python/Docker 0.8.17.
 ## V8.16.0 — Offline snapshot diagnostics report comparison
 
 Adds offline, read-only comparison for exported diagnostics JSON/CSV with compatibility checks and deterministic scalar differences. Product V8.16.0 maps to Python/Docker 0.8.16.

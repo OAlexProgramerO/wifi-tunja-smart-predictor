@@ -1,3 +1,9 @@
+## V8.17.0 — Diagnostics comparison reliability
+
+Strengthens offline diagnostics report comparison with structured compatibility findings, field-level reason codes, and safer input errors that do not reveal local paths. JSON and CSV comparisons remain read-only and deterministic. Product V8.17.0 maps to Python/Docker 0.8.17.
+## V8.17.0 — Confiabilidad de comparación de diagnósticos
+
+Refuerza la comparación offline con hallazgos estructurados de compatibilidad, códigos de motivo por campo y errores de entrada más seguros que no revelan rutas locales. La comparación JSON/CSV sigue siendo determinista y de solo lectura. V8.17.0 corresponde a Python/Docker 0.8.17.
 ## V8.16.0 — Offline snapshot diagnostics report comparison
 
 Adds offline comparison of exported diagnostics JSON/CSV reports. Both formats normalize to allowlisted scalar fields; reports include compatibility, added/removed/changed/unchanged/unavailable values, and source metadata. Missing evidence is not treated as zero. The command is read-only and does not use SQLite or a network. Product V8.16.0 maps to Python/Docker 0.8.16.
@@ -532,3 +538,10 @@ Improves experiment comparison interpretation and history navigation while prese
 - Streamlit dashboard
 - Automated tests
 - Technical documentation
+## V8.17.0 — Diagnostics comparison reliability
+
+Strengthens offline diagnostics report comparison with structured compatibility findings, field-level reason codes, and safer read errors that do not reveal local paths. JSON and CSV comparisons remain read-only and deterministic. Product V8.17.0 maps to Python/Docker 0.8.17.
+
+## V8.17.0 — Confiabilidad de comparación de diagnósticos
+
+Refuerza la comparación offline con hallazgos estructurados de compatibilidad, códigos de motivo por campo y errores de lectura que no revelan rutas locales. La comparación JSON/CSV sigue siendo determinista y de solo lectura. V8.17.0 corresponde a Python/Docker 0.8.17.

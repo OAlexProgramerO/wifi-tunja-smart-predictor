@@ -71,6 +71,8 @@ V8.15 preserves JSON as the diagnostics default and supports `--format json|csv`
 
 V8.16 adds offline `history snapshots compare-reports REPORT_A REPORT_B [--output FILE]` for exported diagnostics JSON/CSV. It normalizes both formats, checks schema/required evidence, and returns deterministic added/removed/changed/unchanged/unavailable scalar comparisons. Exit `1` means incompatible evidence; no database or network is used. See the audit export guide.
 
+V8.17 adds structured compatibility reason codes and field identifiers to incompatible comparisons. Read errors avoid exposing local paths; details are documented in the audit export guide.
+
 Start with `uvicorn api.main:app --reload --port 8000`; interactive OpenAPI is at `/docs`.
 
 - `GET /health` reports that the API process is responding and returns the installed application version. It does not claim models are usable.
