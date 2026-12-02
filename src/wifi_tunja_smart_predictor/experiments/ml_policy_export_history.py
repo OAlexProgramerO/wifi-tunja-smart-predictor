@@ -1487,13 +1487,18 @@ def _load_diagnostics_report(path: str | Path) -> dict[str, Any]:
     source = Path(path)
     try:
         text = source.read_text(encoding="utf-8-sig")
-    except (OSError, UnicodeDecodeError) as exc:
-        raise VerificationHistoryError(f"Cannot read diagnostics report: {exc}") from exc
+    except OSError as exc:
+        # Avoid echoing operating-system exceptions, which can contain full local paths.
+        raise VerificationHistoryError("Cannot read diagnostics report.") from exc
+    except UnicodeDecodeError as exc:
+        raise VerificationHistoryError("Diagnostics report must use UTF-8 encoding.") from exc
     if source.suffix.lower() == ".json" or text.lstrip().startswith("{"):
         try:
             normalized = _normalize_diagnostics_json(json.loads(text))
         except json.JSONDecodeError as exc:
-            raise VerificationHistoryError(f"Malformed diagnostics JSON report: {exc}") from exc
+            raise VerificationHistoryError(
+                f"Malformed diagnostics JSON report at line {exc.lineno}, column {exc.colno}."
+            ) from exc
         report_format = "json"
     elif source.suffix.lower() == ".csv" or text.lstrip().startswith(
         ",".join(SNAPSHOT_DIAGNOSTICS_CSV_FIELDS)
@@ -1501,7 +1506,7 @@ def _load_diagnostics_report(path: str | Path) -> dict[str, Any]:
         try:
             normalized = _normalize_diagnostics_csv(text)
         except csv.Error as exc:
-            raise VerificationHistoryError(f"Malformed diagnostics CSV report: {exc}") from exc
+            raise VerificationHistoryError("Malformed diagnostics CSV structure.") from exc
         report_format = "csv"
     else:
         raise VerificationHistoryError("Diagnostics report format must be JSON or CSV.")
@@ -1527,9 +1532,12 @@ def compare_snapshot_diagnostics_reports(
     for label, report in (("report_a", first), ("report_b", second)):
         if report["schema_version"] != "1.0":
             compatibility_findings.append({"code": "UNSUPPORTED_SCHEMA_VERSION", "report": label})
-        compatibility_findings.extend(
-            {"code": issue.split(":", 1)[0], "report": label} for issue in report["issues"]
-        )
+        for issue in report["issues"]:
+            code, separator, field = issue.partition(":")
+            finding = {"code": code, "report": label}
+            if separator and re.fullmatch(r"[A-Za-z0-9._-]{1,128}", field):
+                finding["field"] = field
+            compatibility_findings.append(finding)
     if compatibility_findings:
         return {
             "comparison_schema_version": "1.0",
@@ -1538,7 +1546,8 @@ def compare_snapshot_diagnostics_reports(
             "result_status": "INCOMPATIBLE",
             "sources": {"report_a": first["source"], "report_b": second["source"]},
             "compatibility_findings": sorted(
-                compatibility_findings, key=lambda finding: (finding["report"], finding["code"])
+                compatibility_findings,
+                key=lambda finding: (finding["report"], finding["code"], finding.get("field", "")),
             ),
             "counts": {"added": 0, "removed": 0, "changed": 0, "unchanged": 0, "unavailable": 0},
             "added": [],
