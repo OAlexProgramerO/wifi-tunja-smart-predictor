@@ -82,6 +82,7 @@ EXPERIMENT_COMPARISON_STATE_KEY = "experiment_history_comparison_report"
 ML_EXPERIMENT_COMPARISON_STATE_KEY = "ml_experiment_comparison_report"
 OFFICIAL_CONNECTIVITY_REFRESH_FUTURE_KEY = "official_connectivity_refresh_future"
 OFFICIAL_CONNECTIVITY_REFRESH_RESULT_KEY = "official_connectivity_refresh_result"
+DASHBOARD_PAGE_OBJECTS: dict[str, Any] = {}
 
 
 @st.cache_resource(max_entries=1)
@@ -2921,6 +2922,42 @@ def _render_page(title: str, kind: str) -> None:
         st.markdown(
             "Start with a location and time in Scenario Prediction to get a class, connection estimate, interval, capacity proxy, and associated factors."
         )
+        st.subheader("Explore the workflow")
+        st.caption(
+            "Synthetic ML and scenario analysis are separate from official municipal connectivity data."
+        )
+        workflow = st.columns(3)
+        workflow[0].page_link(
+            DASHBOARD_PAGE_OBJECTS["Live Scenario"],
+            label="Scenario analysis",
+            icon=":material/route:",
+        )
+        workflow[1].page_link(
+            DASHBOARD_PAGE_OBJECTS["Experiment Orchestration"],
+            label="Run synthetic evaluation",
+            icon=":material/science:",
+        )
+        workflow[2].page_link(
+            DASHBOARD_PAGE_OBJECTS["Model Performance"],
+            label="Review model and drift reports",
+            icon=":material/monitoring:",
+        )
+        evidence = st.columns(3)
+        evidence[0].page_link(
+            DASHBOARD_PAGE_OBJECTS["Experiment History"],
+            label="Inspect experiment history",
+            icon=":material/history:",
+        )
+        evidence[1].page_link(
+            DASHBOARD_PAGE_OBJECTS["About"],
+            label="Inspect audit and system evidence",
+            icon=":material/fact_check:",
+        )
+        evidence[2].page_link(
+            DASHBOARD_PAGE_OBJECTS["Real Connectivity Intelligence"],
+            label="View official descriptive data",
+            icon=":material/public:",
+        )
     elif kind == "Scenario":
         render_scenario(_load_frame())
     elif kind == "WhatIf":
@@ -4322,6 +4359,8 @@ def main() -> None:
             url_path="real-connectivity",
         ),
     ]
+    DASHBOARD_PAGE_OBJECTS.clear()
+    DASHBOARD_PAGE_OBJECTS.update({page.title: page for page in pages})
     navigation = st.navigation(pages, position="sidebar")
     st.sidebar.caption(f"v{PROJECT_VERSION} · synthetic models + optional official data")
     try:
