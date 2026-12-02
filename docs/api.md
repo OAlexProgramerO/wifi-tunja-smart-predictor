@@ -75,6 +75,8 @@ V8.17 adds structured compatibility reason codes and field identifiers to incomp
 
 V8.18 adds `--format json|csv|markdown` to offline report comparison; JSON remains the default. See the audit export guide for stable CSV columns and output-file rules.
 
+V8.19 adds a local dashboard workflow for bounded JSON/CSV comparison, status/section filters, and downloads in all three formats. Uploads are not persisted or sent externally.
+
 Start with `uvicorn api.main:app --reload --port 8000`; interactive OpenAPI is at `/docs`.
 
 - `GET /health` reports that the API process is responding and returns the installed application version. It does not claim models are usable.

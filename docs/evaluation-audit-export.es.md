@@ -171,3 +171,7 @@ Los informes incompatibles devuelven objetos ordenados con `report` (`report_a` 
 ### Formatos de salida de comparación (V8.18)
 
 JSON sigue como formato predeterminado y canónico. Use `--format csv` o `--format markdown` para formatos alternos; ambos incluyen metadatos de origen, hora de comparación, estados de compatibilidad/resultado y hallazgos. CSV tiene columnas fijas y orden estable, codificación UTF-8 y finales LF. Markdown presenta un resumen legible y una tabla. `--output ARCHIVO` crea un archivo nuevo en modo exclusivo y rechaza archivos existentes, incluidos los informes de origen. La operación es offline y no persiste datos.
+
+### Comparación en el dashboard (V8.19)
+
+The ML experiments section acepta dos informes JSON/CSV de hasta 2 MiB cada uno, los compara localmente, permite filtrar por tipo de cambio y sección, y ofrece descargas JSON, CSV y Markdown. Los archivos temporales se eliminan al terminar. Los errores se muestran de forma genérica. El contenido cargado no se persiste ni se envía a servicios externos.

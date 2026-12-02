@@ -89,3 +89,5 @@ Use `GET /experiments?limit=50&offset=0` (límite 1–100), `GET /experiments/{i
 Solo se integran accesos fijos MinTIC de `hwrp-3su3`. Los intentos se guardan en una tabla aditiva de la base SQLite local existente; las bases anteriores sin historial devuelven una lista vacía hasta el siguiente intento de actualización. Un fallo conserva la última instantánea válida. Consulte [datos oficiales de conectividad](official-connectivity.es.md) para metodología, límites y separación entre datos sintéticos y reales.
 
 La demanda usada es una estimación fija del regresor para conexiones sintéticas de la próxima hora. El optimizador no modifica ni vuelve a entrenar modelos. La optimalidad solo se demuestra para los objetivos aditivos de déficit y las restricciones declaradas; si se alcanza el límite de pasos, se indica que la optimalidad no está probada. Consulte la [metodología de optimización](optimizacion.md) y [experimentos](experiments.md).
+
+V8.19 agrega comparación local acotada JSON/CSV en el dashboard, filtros y descargas en los tres formatos. Las cargas no se persisten ni se envían a servicios externos.

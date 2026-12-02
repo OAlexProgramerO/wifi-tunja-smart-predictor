@@ -1,3 +1,11 @@
+## V8.19.0 — Dashboard diagnostics comparison
+
+Adds a bounded Streamlit workflow to compare two local JSON/CSV reports, inspect filtered differences, and download JSON/CSV/Markdown. Uploaded content is not persisted or sent to external services. Product V8.19.0 maps to Python/Docker 0.8.19.
+
+## V8.19.0 — Comparación de diagnósticos en el dashboard
+
+Agrega un flujo Streamlit acotado para comparar informes JSON/CSV locales, filtrar diferencias y descargar JSON/CSV/Markdown. El contenido no se persiste ni se envía a servicios externos. V8.19.0 corresponde a Python/Docker 0.8.19.
+
 ## V8.18.0 — Multi-format comparison reports
 
 Adds stable CSV and readable Markdown renderers for offline diagnostics comparisons; JSON remains canonical/default. Output files are created exclusively and never overwrite inputs. Product V8.18.0 maps to Python/Docker 0.8.18.

@@ -171,3 +171,7 @@ Incompatible reports return sorted objects with `report` (`report_a` or `report_
 ### Comparison output formats (V8.18)
 
 JSON remains the default and canonical structured report. Use `--format csv` or `--format markdown` for alternate output; both contain the same source metadata, comparison time, compatibility/result status, and findings. CSV has fixed columns (`comparison_schema_version`, `generated_at_utc`, source filename/format/schema columns, statuses, `section`, `field`, `change_type`, `before`, `after`, `value`, `reason`, and compatibility finding columns) with UTF-8, LF endings, and stable field/category ordering. Markdown provides a readable status summary and findings table. `--output FILE` creates a new file exclusively and refuses existing paths, including either source file. Output is offline and does not persist data.
+
+### Dashboard comparison (V8.19)
+
+The ML experiments section accepts two JSON/CSV diagnostics files up to 2 MiB each, compares them locally, supports filtering by change state and top-level section, and offers JSON, CSV, and Markdown downloads. Temporary files are removed when comparison completes. Malformed files are shown with a generic message. Uploaded report content is not persisted or sent to an external service.
