@@ -59,7 +59,7 @@ def _write_pair(tmp_path: Path, export_format: str = "json"):
                     "policy_id": "policy-1",
                     "policy_version": 1,
                     "provenance": {
-                        "project_version": "0.8.18",
+                        "project_version": "0.8.19",
                         "task": "classification",
                         "dataset_kind": "synthetic",
                         "dataset_fingerprint_algorithm": "sha256",
