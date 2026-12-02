@@ -1,3 +1,11 @@
+## V8.18.0 — Multi-format comparison reports
+
+Adds CSV and Markdown output options for offline diagnostics comparisons while preserving JSON as default. Product V8.18.0 maps to Python/Docker 0.8.18.
+
+## V8.18.0 — Informes de comparación en varios formatos
+
+Agrega opciones CSV y Markdown para comparaciones offline y conserva JSON como predeterminado. V8.18.0 corresponde a Python/Docker 0.8.18.
+
 ## V8.17.0 — Diagnostics comparison reliability
 
 Adds structured incompatibility reasons and safer input errors to offline snapshot diagnostics report comparison. Product V8.17.0 maps to Python/Docker 0.8.17.

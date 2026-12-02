@@ -167,3 +167,7 @@ This comparison reports differences and local consistency checks only. It does n
 ### Compatibility findings (V8.17)
 
 Incompatible reports return sorted objects with `report` (`report_a` or `report_b`), a stable `code`, and a sanitized `field` when the reason identifies one. Codes distinguish missing/invalid fields, malformed mappings or CSV structure, unsupported schema versions, duplicate/unknown categories, and inconsistent totals. They are diagnostic reason codes, not raw parser or filesystem messages. Read failures return a generic message; JSON errors may include line and column only. CSV must be UTF-8 (a BOM is accepted). Unknown required structures are rejected as incompatible rather than interpreted as zero.
+
+### Comparison output formats (V8.18)
+
+JSON remains the default and canonical structured report. Use `--format csv` or `--format markdown` for alternate output; both contain the same source metadata, comparison time, compatibility/result status, and findings. CSV has fixed columns (`comparison_schema_version`, `generated_at_utc`, source filename/format/schema columns, statuses, `section`, `field`, `change_type`, `before`, `after`, `value`, `reason`, and compatibility finding columns) with UTF-8, LF endings, and stable field/category ordering. Markdown provides a readable status summary and findings table. `--output FILE` creates a new file exclusively and refuses existing paths, including either source file. Output is offline and does not persist data.

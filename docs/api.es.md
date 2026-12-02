@@ -34,6 +34,8 @@ V8.16 agrega `history snapshots compare-reports INFORME_A INFORME_B [--output AR
 
 V8.17 agrega códigos estructurados y campos identificadores en los motivos de incompatibilidad. Los errores de lectura evitan mostrar rutas locales; consulte la guía de exportación.
 
+V8.18 agrega `--format json|csv|markdown` a la comparación offline; JSON sigue siendo el predeterminado. Consulte la guía de exportación para las columnas CSV y reglas de archivos.
+
 La API principal corre en el puerto 8000; Swagger está disponible en `/docs`.
 
 - `GET /architecture/diagnostics` devuelve responsabilidades de componentes y comprobaciones de estado sanitizadas. Distingue servicios sin verificar/datos no disponibles de fallos confirmados. No inspecciona el estado del daemon Docker; consulte la [guía de arquitectura](architecture.md).

@@ -167,3 +167,7 @@ La comparación informa diferencias y comprobaciones de consistencia local únic
 ### Motivos de compatibilidad (V8.17)
 
 Los informes incompatibles devuelven objetos ordenados con `report` (`report_a` o `report_b`), un `code` estable y un `field` sanitizado cuando el motivo identifica un campo. Los códigos distinguen campos ausentes/inválidos, estructuras malformadas, esquemas no soportados, categorías duplicadas/desconocidas y totales inconsistentes. Son códigos de diagnóstico, no mensajes sin filtrar del sistema de archivos o del parser. Los errores de lectura son genéricos; los errores JSON solo pueden incluir línea y columna. CSV debe estar en UTF-8 (se acepta BOM). Estructuras desconocidas se rechazan como incompatibles, sin interpretarlas como cero.
+
+### Formatos de salida de comparación (V8.18)
+
+JSON sigue como formato predeterminado y canónico. Use `--format csv` o `--format markdown` para formatos alternos; ambos incluyen metadatos de origen, hora de comparación, estados de compatibilidad/resultado y hallazgos. CSV tiene columnas fijas y orden estable, codificación UTF-8 y finales LF. Markdown presenta un resumen legible y una tabla. `--output ARCHIVO` crea un archivo nuevo en modo exclusivo y rechaza archivos existentes, incluidos los informes de origen. La operación es offline y no persiste datos.
