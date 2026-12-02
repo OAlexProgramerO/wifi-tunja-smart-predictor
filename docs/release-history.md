@@ -1,3 +1,11 @@
+## V9.0.0 — Unified operational overview
+
+Adds an Overview workflow map linking existing scenario analysis, synthetic evaluation, drift, experiment history, and local evidence tools. It preserves existing services and clearly separates official MinTIC descriptive data. Product V9.0.0 maps to Python/Docker 0.9.0.
+
+## V9.0.0 — Resumen operativo integrado
+
+Agrega un mapa de flujos en Overview que conecta análisis de escenarios, evaluación sintética, deriva, historial de experimentos y herramientas de evidencia local. Reutiliza servicios y mantiene separados los datos descriptivos oficiales MinTIC. V9.0.0 corresponde a Python/Docker 0.9.0.
+
 ## V8.19.0 — Dashboard diagnostics comparison
 
 Adds a bounded Streamlit workflow to compare two local JSON/CSV reports, inspect filtered differences, and download JSON/CSV/Markdown. Uploaded content is not persisted or sent to external services. Product V8.19.0 maps to Python/Docker 0.8.19.
