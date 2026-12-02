@@ -1610,6 +1610,117 @@ def compare_snapshot_diagnostics_reports(
     }
 
 
+SNAPSHOT_COMPARISON_CSV_FIELDS = (
+    "comparison_schema_version",
+    "generated_at_utc",
+    "report_a_filename",
+    "report_a_format",
+    "report_a_schema_version",
+    "report_b_filename",
+    "report_b_format",
+    "report_b_schema_version",
+    "compatibility_status",
+    "result_status",
+    "section",
+    "field",
+    "change_type",
+    "before",
+    "after",
+    "value",
+    "reason",
+    "finding_code",
+    "finding_report",
+)
+
+
+def _comparison_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
+    metadata = {
+        "comparison_schema_version": report["comparison_schema_version"],
+        "generated_at_utc": report["generated_at_utc"],
+        "report_a_filename": report["sources"]["report_a"]["filename"],
+        "report_a_format": report["sources"]["report_a"]["format"],
+        "report_a_schema_version": report["sources"]["report_a"]["report_schema_version"],
+        "report_b_filename": report["sources"]["report_b"]["filename"],
+        "report_b_format": report["sources"]["report_b"]["format"],
+        "report_b_schema_version": report["sources"]["report_b"]["report_schema_version"],
+        "compatibility_status": report["compatibility_status"],
+        "result_status": report["result_status"],
+    }
+    rows = []
+    for change_type in ("added", "removed", "changed", "unchanged", "unavailable"):
+        for item in report[change_type]:
+            field = item["field"]
+            rows.append(
+                {
+                    **metadata,
+                    "section": field.split(".", 1)[0],
+                    "field": field,
+                    "change_type": change_type,
+                    "before": item.get("before"),
+                    "after": item.get("after"),
+                    "value": item.get("value"),
+                    "reason": item.get("reason", ""),
+                    "finding_code": "",
+                    "finding_report": "",
+                }
+            )
+    for item in report["compatibility_findings"]:
+        rows.append(
+            {
+                **metadata,
+                "section": "compatibility",
+                "field": item.get("field", ""),
+                "change_type": "incompatible",
+                "before": "",
+                "after": "",
+                "value": "",
+                "reason": "",
+                "finding_code": item["code"],
+                "finding_report": item["report"],
+            }
+        )
+    return rows
+
+
+def render_snapshot_comparison_csv(report: dict[str, Any]) -> str:
+    output = io.StringIO(newline="")
+    writer = csv.DictWriter(output, fieldnames=SNAPSHOT_COMPARISON_CSV_FIELDS, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(_comparison_rows(report))
+    return output.getvalue()
+
+
+def render_snapshot_comparison_markdown(report: dict[str, Any]) -> str:
+    lines = [
+        "# Snapshot diagnostics comparison",
+        "",
+        f"- Generated (UTC): `{report['generated_at_utc']}`",
+        f"- Compatibility: **{report['compatibility_status']}**",
+        f"- Result: **{report['result_status']}**",
+        "",
+        "| Type | Field / reason | Before | After / value |",
+        "| --- | --- | --- | --- |",
+    ]
+    for row in _comparison_rows(report):
+        if row["finding_code"]:
+            kind = "incompatible"
+            field = f"{row['finding_code']} ({row['finding_report']}) {row['field']}"
+        else:
+            kind = row["change_type"]
+            field = row["field"] + (f" — {row['reason']}" if row["reason"] else "")
+        before = "" if row["before"] is None else str(row["before"])
+        after = row["after"] if row["after"] is not None else row["value"]
+        lines.append(
+            "| "
+            + " | ".join(
+                str(value).replace("|", "\\|").replace("\n", " ")
+                for value in (kind, field, before, "" if after is None else after)
+            )
+            + " |"
+        )
+    return "\n".join(lines) + "\n"
+
+
 def check_verification_history_integrity(
     path: str | Path,
     *,
@@ -1869,17 +1980,27 @@ def history_cli_main(argv: list[str]) -> int:
     )
     snapshot_report_compare.add_argument("report_a", type=Path)
     snapshot_report_compare.add_argument("report_b", type=Path)
+    snapshot_report_compare.add_argument(
+        "--format", choices=("json", "csv", "markdown"), default="json"
+    )
     snapshot_report_compare.add_argument("--output", type=Path)
     try:
         args = parser.parse_args(argv)
         if args.command == "snapshots" and args.snapshot_command == "compare-reports":
             report = compare_snapshot_diagnostics_reports(args.report_a, args.report_b)
-            output = render_history_json(report)
+            if args.format == "csv":
+                output = render_snapshot_comparison_csv(report)
+            elif args.format == "markdown":
+                output = render_snapshot_comparison_markdown(report)
+            else:
+                output = render_history_json(report)
             if args.output is not None:
                 if args.output.exists():
                     raise OSError(f"Output file already exists: {args.output}")
                 with args.output.open("x", encoding="utf-8", newline="") as output_file:
                     output_file.write(output)
+            elif args.format == "csv":
+                sys.stdout.buffer.write(output.encode("utf-8"))
             else:
                 print(output, end="")
             return 1 if report["compatibility_status"] == "INCOMPATIBLE" else 0
