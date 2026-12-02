@@ -1,5 +1,7 @@
 # System architecture
 
+V9.0 integrates existing workflows through the Overview navigation map; domain services, databases, and API contracts remain independent. See the [V9 architecture proposal](v9-architecture-proposal.md) for the scope and data-boundary rationale.
+
 ## Components
 
 ```mermaid
