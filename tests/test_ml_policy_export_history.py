@@ -57,7 +57,7 @@ def _write_pair(tmp_path: Path, export_format: str = "json"):
                     "policy_id": "policy-1",
                     "policy_version": 1,
                     "provenance": {
-                        "project_version": "0.8.16",
+                        "project_version": "0.8.17",
                         "task": "classification",
                         "dataset_kind": "synthetic",
                         "dataset_fingerprint_algorithm": "sha256",
@@ -1317,6 +1317,10 @@ def test_snapshot_diagnostics_report_comparison_reports_unavailable_and_incompat
         item["code"] == "MISSING_FIELD" and item["report"] == "report_b"
         for item in incomplete["compatibility_findings"]
     )
+    assert any(
+        item.get("field") == "catalog_status" and item["report"] == "report_b"
+        for item in incomplete["compatibility_findings"]
+    )
 
 
 def test_snapshot_diagnostics_report_comparison_cli_output_and_errors(tmp_path):
@@ -1415,6 +1419,7 @@ def test_snapshot_diagnostics_report_comparison_cli_output_and_errors(tmp_path):
         check=False,
     )
     assert missing_input.returncode == 3
+    assert str(tmp_path) not in missing_input.stderr
 
     no_parent = subprocess.run(
         [
