@@ -3192,6 +3192,84 @@ def _render_page(title: str, kind: str) -> None:
 
 def render_ml_experiment_orchestration() -> None:
     """Submit a bounded synthetic training run and inspect saved reports."""
+    with st.expander("Compare snapshot diagnostics reports", expanded=False):
+        st.caption(
+            "Offline comparison only. Reports are processed locally and are not saved or uploaded."
+        )
+        left, right = st.columns(2)
+        report_a = left.file_uploader(
+            "First diagnostics report", type=["json", "csv"], key="snapshot_compare_a"
+        )
+        report_b = right.file_uploader(
+            "Second diagnostics report", type=["json", "csv"], key="snapshot_compare_b"
+        )
+        if report_a is not None and report_b is not None:
+            first_bytes, second_bytes = report_a.getvalue(), report_b.getvalue()
+            max_size = 2 * 1024 * 1024
+            if len(first_bytes) > max_size or len(second_bytes) > max_size:
+                st.error("Each report must be 2 MiB or smaller.")
+            else:
+                import tempfile
+
+                from wifi_tunja_smart_predictor.experiments.ml_policy_export_history import (
+                    compare_snapshot_diagnostics_reports,
+                    render_history_json,
+                    render_snapshot_comparison_csv,
+                    render_snapshot_comparison_markdown,
+                )
+
+                try:
+                    with tempfile.TemporaryDirectory(prefix="snapshot-compare-") as directory:
+                        first_path = Path(directory) / Path(report_a.name).name
+                        second_path = Path(directory) / Path(report_b.name).name
+                        first_path.write_bytes(first_bytes)
+                        second_path.write_bytes(second_bytes)
+                        comparison = compare_snapshot_diagnostics_reports(first_path, second_path)
+                    st.write(
+                        f"Compatibility: **{comparison['compatibility_status']}** · "
+                        f"Result: **{comparison['result_status']}**"
+                    )
+                    changes = [
+                        {"status": status, **item}
+                        for status in ("added", "removed", "changed", "unchanged", "unavailable")
+                        for item in comparison[status]
+                    ]
+                    status_filter = st.multiselect(
+                        "Show comparison states",
+                        sorted({row["status"] for row in changes}),
+                        default=sorted({row["status"] for row in changes}),
+                    )
+                    section_filter = st.multiselect(
+                        "Show sections",
+                        sorted({row["field"].split(".", 1)[0] for row in changes}),
+                        default=sorted({row["field"].split(".", 1)[0] for row in changes}),
+                    )
+                    visible = [
+                        row
+                        for row in changes
+                        if row["status"] in status_filter
+                        and row["field"].split(".", 1)[0] in section_filter
+                    ]
+                    st.dataframe(pd.DataFrame(visible), width="stretch", hide_index=True)
+                    for file_format, rendered, mime in (
+                        ("json", render_history_json(comparison), "application/json"),
+                        ("csv", render_snapshot_comparison_csv(comparison), "text/csv"),
+                        (
+                            "md",
+                            render_snapshot_comparison_markdown(comparison),
+                            "text/markdown",
+                        ),
+                    ):
+                        st.download_button(
+                            f"Download {file_format.upper()} report",
+                            rendered,
+                            file_name=f"snapshot-comparison.{file_format}",
+                            mime=mime,
+                        )
+                except (OSError, ValueError):
+                    st.error("The selected reports could not be safely processed.")
+                except Exception:
+                    st.error("The selected reports are malformed or incompatible.")
     st.caption("Runs one allowlisted candidate on synthetic data with the chronological split.")
     st.warning(
         "All experiment data and metrics are synthetic. Runs do not validate real WiFi demand "
