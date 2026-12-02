@@ -31,6 +31,8 @@ from wifi_tunja_smart_predictor.experiments.ml_policy_export_history import (
     list_verification_history_summary_snapshots,
     render_history_csv,
     render_history_json,
+    render_snapshot_comparison_csv,
+    render_snapshot_comparison_markdown,
     render_snapshot_diagnostics_csv,
     save_verification_history,
     summarize_verification_history,
@@ -57,7 +59,7 @@ def _write_pair(tmp_path: Path, export_format: str = "json"):
                     "policy_id": "policy-1",
                     "policy_version": 1,
                     "provenance": {
-                        "project_version": "0.8.17",
+                        "project_version": "0.8.18",
                         "task": "classification",
                         "dataset_kind": "synthetic",
                         "dataset_fingerprint_algorithm": "sha256",
@@ -1475,3 +1477,94 @@ def test_snapshot_diagnostics_report_comparison_accepts_utf8_bom_csv(tmp_path):
 
     assert result["compatibility_status"] == "COMPATIBLE"
     assert result["result_status"] == "IDENTICAL"
+
+
+def test_snapshot_comparison_json_csv_and_markdown_share_metadata_and_changes(tmp_path):
+    report = _exportable_diagnostics_report(tmp_path)
+    before, after = tmp_path / "before.json", tmp_path / "after.json"
+    before.write_text(render_history_json(report), encoding="utf-8")
+    changed = json.loads(render_history_json(report))
+    changed["catalog_status"] = "UNAVAILABLE"
+    after.write_text(render_history_json(changed), encoding="utf-8")
+    comparison = compare_snapshot_diagnostics_reports(
+        before, after, generated_at_utc="2026-11-30T00:00:00Z"
+    )
+    csv_text = render_snapshot_comparison_csv(comparison)
+    markdown = render_snapshot_comparison_markdown(comparison)
+    rows = list(csv.DictReader(io.StringIO(csv_text)))
+
+    assert tuple(rows[0]) == (
+        "comparison_schema_version",
+        "generated_at_utc",
+        "report_a_filename",
+        "report_a_format",
+        "report_a_schema_version",
+        "report_b_filename",
+        "report_b_format",
+        "report_b_schema_version",
+        "compatibility_status",
+        "result_status",
+        "section",
+        "field",
+        "change_type",
+        "before",
+        "after",
+        "value",
+        "reason",
+        "finding_code",
+        "finding_report",
+    )
+    assert {row["field"] for row in rows} == {
+        item["field"] for item in comparison["changed"] + comparison["unchanged"]
+    }
+    assert all(row["generated_at_utc"] == comparison["generated_at_utc"] for row in rows)
+    assert "DIFFERENT" in markdown
+    assert "catalog_status" in markdown
+
+
+def test_snapshot_comparison_cli_renders_all_formats_and_rejects_overwrite(tmp_path):
+    script = Path(__file__).parents[1] / "scripts" / "verify_audit_export.py"
+    report = _exportable_diagnostics_report(tmp_path)
+    first, second = tmp_path / "before.json", tmp_path / "after.csv"
+    first.write_text(render_history_json(report), encoding="utf-8")
+    second.write_text(render_snapshot_diagnostics_csv(report), encoding="utf-8")
+    for output_format, expected in (
+        ("json", "compatibility_status"),
+        ("csv", "change_type"),
+        ("markdown", "# Snapshot"),
+    ):
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(script),
+                "history",
+                "snapshots",
+                "compare-reports",
+                str(first),
+                str(second),
+                "--format",
+                output_format,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == 0
+        assert expected in result.stdout
+    refused = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "history",
+            "snapshots",
+            "compare-reports",
+            str(first),
+            str(second),
+            "--output",
+            str(first),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert refused.returncode == 3
