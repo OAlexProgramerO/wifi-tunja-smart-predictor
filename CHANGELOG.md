@@ -569,3 +569,10 @@ Strengthens offline diagnostics report comparison with structured compatibility 
 ## V8.17.0 — Confiabilidad de comparación de diagnósticos
 
 Refuerza la comparación offline con hallazgos estructurados de compatibilidad, códigos de motivo por campo y errores de lectura que no revelan rutas locales. La comparación JSON/CSV sigue siendo determinista y de solo lectura. V8.17.0 corresponde a Python/Docker 0.8.17.
+## V9.1.0 — Complete bilingual documentation
+
+Expands both READMEs with audience, purpose, feature workflows, data boundaries, operations, privacy limits, troubleshooting, and navigation. Adds a 56-tag evidence-based catalog, bilingual glossary, and documentation coverage checklist. Python/Docker package version: 0.9.1.
+
+## V9.1.0 — Documentación bilingüe completa
+
+Amplía ambos README con audiencia, propósito, flujos funcionales, límites de datos, operación, privacidad, solución de problemas y navegación. Agrega un catálogo basado en evidencia de 56 tags, glosario bilingüe y lista de cobertura documental. Versión del paquete Python/Docker: 0.9.1.
