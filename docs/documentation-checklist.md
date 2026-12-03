@@ -62,8 +62,8 @@ Published as package 0.9.4 / product V9.4.0 at tag `v0.9.4`. Full pytest, Ruff, 
 - [x] API validation/security, privacy-safe logging, upload limits, and export boundaries reviewed against code and tests.
 - [x] Pinned dependency ranges checked; `pip check` passed.
 - [x] `pip-audit` identified CVE-2026-126360 in `opentelemetry-api 1.45.1`; lock and hashes updated to 1.45.2; follow-up audit found no known vulnerabilities.
-- [x] `docker compose config --quiet` passed.
-- [x] Local `pytest -q`, Ruff, and Black passed after the V9.5.0 package bump; exact-commit CI and release verification are tracked separately.
+- [x] `docker compose config --quiet` passed; exact-commit CI run 47221039007 completed Docker build/startup/smoke/persistence successfully.
+- [x] Local `pytest -q`, Ruff, and Black passed after the V9.5.0 package bump; exact-commit CI run 47221039007 also passed both workflow jobs.
 - [x] Public deployment limitations and synthetic/official data boundaries documented in English and Spanish.
 
 ## V9.2.0 verified
