@@ -1,5 +1,7 @@
 # System architecture
 
+Product V9.2.0 / package 0.9.2 supplements the [V9 overview proposal](v9-architecture-proposal.md) with implementation-level component and lifecycle details.
+
 V9.0 integrates existing workflows through the Overview navigation map; domain services, databases, and API contracts remain independent. See the [V9 architecture proposal](v9-architecture-proposal.md) for the scope and data-boundary rationale.
 
 ## Components
@@ -247,3 +249,63 @@ Both APIs retain `/health` as a process liveness check. `/ready` checks required
 ## Observability (V3.7)
 
 Both FastAPI services install the shared request observability middleware outside the existing body-limit, security-header, and CORS middleware. It validates or generates a request ID, places it in a request-scoped context, returns it in `X-Request-ID`, and emits one monotonic-timed lifecycle event. API routes and the assistant service emit safe business-operation events using that context. The shared formatter writes JSON records; no request body or conversation is persisted. See [observability](observability.md).
+
+## Component module map (implementation reference)
+
+| Area | Main modules | Responsibility |
+| --- | --- | --- |
+| Runtime/configuration | `config.py`, `deployment.py`, `initialize_runtime.py` | Resolve paths and versions; inspect runtime asset readiness; initialize generated assets in Compose. |
+| Synthetic data/ML | `data/`, `features/`, `preprocessing/`, `models/` | Validate/load generated observations, engineer features, train/evaluate and load model artifacts. |
+| Scenario/optimization | `scenarios/`, `capacity/`, `optimization/`, `simulation/` | Build scenario inputs, call existing estimators, allocate capacity, calculate synthetic scenario results. |
+| Experiment records | `experiments/store.py`, `experiments/ml_store.py` and services | Persist scenario experiments separately from ML experiment/policy/audit records. |
+| Official connectivity | `connectivity/mintic.py`, `connectivity/analysis.py`, `api/routes/connectivity.py` | Retrieve/validate MinTIC source records, maintain refresh history/snapshots, and report municipal descriptive analysis. |
+| APIs | `api/main.py`, `api/routes/`, `assistant_api/main.py` | Expose prediction/experiments/connectivity and deterministic assistant contracts. |
+| Presentation | `app/dashboard.py`, `api_client.py` | Render Streamlit pages and call API routes from the server side. |
+| Cross-cutting | `observability/`, `api/security.py` | Correlate requests, emit bounded privacy-aware events, apply CORS, size limits, and response headers. |
+
+## Compose services and volume permissions
+
+Compose defines four services: `runtime-init`, `main-api`, `assistant-api`, and `dashboard`; named volumes are separate resources. The initializer writes the `runtime-data`, `runtime-models`, `runtime-reports`, `runtime-experiments`, and `runtime-connectivity` volumes. The main API mounts generated inputs/models/reports/connectivity read-only and experiment storage read-write; assistant mounts those sources read-only. Dashboard mounts most data read-only and connectivity read-write for refresh/snapshot operations. Service ports bind to loopback by default. The application image runs as an unprivileged UID with a read-only root filesystem, dropped capabilities, `no-new-privileges`, and a bounded temporary filesystem. These container settings are implemented in `compose.yaml`; they are not a substitute for an external production security review.
+
+## Request lifecycles
+
+### Scenario request
+
+1. Streamlit validates a user selection and calls the main API client.
+2. Request middleware applies configured CORS, body-size, security-header, and request-correlation behavior.
+3. Pydantic validates the request; the route resolves synthetic location/time inputs and obtains the shared scenario service/model artifacts.
+4. The service returns a response containing scenario outputs and traceability; safe operation logs include timing/request ID but not the full request body.
+
+### Assistant request
+
+1. Dashboard sends a validated chat or dataset-query schema to the assistant API.
+2. The deterministic service selects an allowlisted intent/tool; aggregate queries use fixed data access operations.
+3. Errors return bounded messages and structured codes; no external language model is called.
+4. Conversation context, when used, is bounded process-local state, not durable cross-restart history.
+
+### ML experiment request
+
+1. Main API validates task, candidate, hyperparameters, and idempotency key.
+2. `MLExperimentOrchestrator` loads the synthetic dataset, creates chronological partitions, fits an allowlisted candidate, calculates task metrics, and stores lifecycle/provenance metadata.
+3. The dashboard reads list/detail/report endpoints. Candidate pipelines remain in memory and production artifacts are not replaced.
+
+### Official-data refresh/read
+
+1. Explicit dashboard refresh or the refresh script requests the configured official source.
+2. Source records pass schema and municipality/period validation before the snapshot is updated; attempt history is recorded.
+3. Analysis/API reads use the validated local snapshot when available. A stale snapshot is identified as cached, never live.
+4. This flow remains separate from ML data loading, training, evaluation, and predictions.
+
+## Persistence boundaries
+
+The scenario experiment store, ML experiment/policy/audit store, and official connectivity store have distinct responsibilities even where the deployment groups experiment files on one volume. Existing store modules create their own SQLite tables lazily or during service initialization. Scenario records capture synthetic planning inputs/results; ML tables track candidate runs and policy evidence; connectivity tables retain source batches/rows and refresh attempts. No official rows are supplied to ML feature or target loading. Offline audit-export verification can run without opening any of these stores.
+
+## API contracts and error behavior
+
+The main API includes health/readiness/model diagnostics and prediction routes; scenario experiment routes; `/ml-experiments` plus compare/gate/policy/audit routes; `/drift/monitor`, `/model-runs/comparison`, `/model-artifacts/inventory`, architecture/observability diagnostics; and `/connectivity/*` routes for official descriptive records. The assistant API separately exposes chat, dataset query, health/readiness, and process metrics. Route names and schemas are authoritative in FastAPI source and generated `/docs`; this guide summarizes groups and is not a replacement for OpenAPI.
+
+Request schema failures are returned as HTTP 422 with a bounded `invalid_request` detail in the main API. Missing model artifacts become 503; prediction-input processing errors become 400. The assistant maps unsupported aggregate queries to 422 and internal failures to a generic 500 message while logging a safe category. The body-limit middleware rejects oversized mutation requests with 413. Readiness is deeper than liveness and checks runtime assets/models; an unavailable dependency is not described as healthy. Dashboard clients surface service failures as messages rather than printing secrets or raw response bodies.
+
+## Dependency and configuration management
+
+`pyproject.toml` is the package source of truth for Python metadata and runtime/development dependency ranges. `requirements.lock` pins and hashes the container runtime dependency set for the configured Linux target; local development installs the `dev` extra. Docker Compose provides default service URLs and volume paths; `config.py` reads documented environment settings such as random seed, dataset/model paths, and store paths. Optional credentials must remain outside version control. See [deployment](deployment.md) and [security](security.md).
