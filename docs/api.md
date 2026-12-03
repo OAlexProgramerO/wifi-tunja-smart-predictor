@@ -22,7 +22,7 @@ curl http://localhost:8000/health
 ```
 
 ```json
-{"status":"ok","project":"WiFi Tunja Smart Predictor","version":"0.9.5"}
+{"status":"ok","project":"WiFi Tunja Smart Predictor","version":"1.0.0"}
 ```
 
 Example assistant question:
