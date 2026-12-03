@@ -1,3 +1,11 @@
+## V9.4.0 — User guide, API, and operations
+
+Adds matched English/Spanish onboarding guides for the implemented dashboard sections, assistant, API, local/Docker usage, CLI evidence verification, configuration, storage, and troubleshooting. The API reference includes current route groups and representative request/response examples. Documentation only; no runtime behavior changed. Python/Docker package version: 0.9.4.
+
+## V9.4.0 — Guía de usuario, API y operaciones
+
+Agrega guías equivalentes de inicio en inglés/español para las secciones existentes, asistente, API, ejecución local/Docker, verificación CLI, configuración, almacenamiento y solución de problemas. La referencia API incluye grupos actuales y ejemplos representativos. Solo documentación; no cambia el runtime. Versión del paquete Python/Docker: 0.9.4.
+
 ## V9.3.0 — Synthetic data and ML lifecycle
 
 Adds an implementation-based guide to synthetic generation, schema and validation, feature/target separation, chronological training and evaluation, metrics, artifact provenance, experiments, and drift boundaries. It makes no claim of real-world forecast validity. Python/Docker package version: 0.9.3.

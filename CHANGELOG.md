@@ -1,3 +1,11 @@
+## V9.4.0 — User guide, API, and operations
+
+Adds equivalent English/Spanish onboarding guides for existing dashboard sections, assistant examples, API entry points, local and Docker startup, command-line workflows, configuration, persistent storage, safe cleanup, and troubleshooting. Expands the API reference with route groups and request/response examples. No application behavior changed. Python/Docker package version: 0.9.4.
+
+## V9.4.0 — Guía de usuario, API y operaciones
+
+Agrega guías equivalentes en inglés/español para secciones del dashboard, ejemplos del asistente, grupos API, inicio local/Docker, CLI, configuración, almacenamiento persistente, limpieza segura y solución de problemas. Amplía la referencia API con rutas y ejemplos de solicitud/respuesta. No cambia el comportamiento de la aplicación. Versión del paquete Python/Docker: 0.9.4.
+
 ## V9.3.0 — Synthetic data and ML lifecycle
 
 Documents the generated dataset schema and quality checks, feature and target boundaries, chronological training/evaluation, metrics and interpretation, artifact provenance, experiment evidence, and drift scope. All ML examples remain synthetic and are not evidence of real-world Tunja WiFi forecast validity. Python/Docker package version: 0.9.3.

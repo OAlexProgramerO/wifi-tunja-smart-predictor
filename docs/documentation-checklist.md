@@ -8,7 +8,7 @@ This checklist tracks evidence coverage, not a claim that every operational scen
 | Feature catalog and user journeys | README.md | README.es.md | Feature modules and dashboard routes |
 | Architecture and data boundaries | docs/architecture.md | Shared architecture guide | Verify diagrams against current code per release |
 | Data schema and ML lifecycle | docs/data_dictionary.md, docs/methodology.md, docs/ml-lifecycle.md | Linked source guides | Synthetic-only scope retained |
-| API, assistant, and CLI | docs/api.md, docs/assistant.md, scripts | docs/api.es.md and assistant examples | Check commands against parser/help |
+| API, assistant, and CLI | docs/api.md, docs/assistant.md, docs/user-guide.md, scripts | docs/api.es.md, docs/user-guide.es.md and assistant examples | Check commands against parser/help |
 | Deployment and operations | docs/deployment.md, docs/docker-for-developers.md | README quick-start | Docker engine checks are machine-dependent |
 | Security and privacy | docs/security.md, docs/limitations.md | Linked Spanish overview | Distinguish implemented controls from recommendations |
 | Version history | docs/release-history.md | Same bilingual catalog | 56 tags; 45 release entries at V9.0.0 baseline |
@@ -45,6 +45,13 @@ Published product V9.1.0 / package 0.9.1 at tag v0.9.1; release: https://github.
 ## V9.3.0 verified
 
 Published as package 0.9.3 / product V9.3.0 at tag `v0.9.3`. `pytest -q`, `ruff check .`, `black --check .`, README link validation, and `git diff --check` passed. See [the roadmap record](roadmap-to-1.0.md) for the commit and release URL. Docker runtime was not exercised for this documentation release.
+
+## V9.4.0 user and operations coverage
+
+- [x] User guides list the actual dashboard sections and explain their purpose and limits.
+- [x] English/Spanish assistant examples, API service groups, and representative request/response shapes are documented.
+- [x] Windows PowerShell, local Python, and Compose startup paths are documented with platform limits.
+- [x] Configuration, CLI workflows, persistent storage, safe cleanup, and common troubleshooting steps are linked.
 
 ## V9.2.0 verified
 
