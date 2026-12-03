@@ -66,6 +66,10 @@ Published as package 0.9.4 / product V9.4.0 at tag `v0.9.4`. Full pytest, Ruff, 
 - [x] Local `pytest -q`, Ruff, and Black passed after the V9.5.0 package bump; exact-commit CI run 47221039007 also passed both workflow jobs.
 - [x] Public deployment limitations and synthetic/official data boundaries documented in English and Spanish.
 
+## V9.5.0 verified
+
+Published as package 0.9.5 / product V9.5.0 at annotated tag `v0.9.5`. Local tests/style, dependency audit, Compose configuration, and exact-commit CI passed. CI run 47221039007 includes successful container smoke and persistence. See the [readiness guide](release-readiness.md) and [roadmap record](roadmap-to-1.0.md). Production deployment and real-world prediction claims remain unsupported.
+
 ## V9.2.0 verified
 
 Architecture documentation is published at package 0.9.2 / product V9.2.0, tag v0.9.2. Docker runtime was not independently validated for this documentation-only phase.

@@ -8,7 +8,7 @@ The requested mapping is V9.1.0/0.9.1, V9.2.0/0.9.2, V9.3.0/0.9.3, V9.4.0/0.9.4,
 | 0.9.2 | Complete and verified | 0.9.2 / V9.2.0 | Commit `ebd0c6919b4ee90066a8ffb8816ec0f98c5d06af`; tag `v0.9.2`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.2); pytest/Ruff/Black passed. |
 | 0.9.3 | Complete and verified | 0.9.3 / V9.3.0 | Commit `1ab66ab7e3ead9b80a11a234ca281a03e3e9224a`; tag `v0.9.3`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.3); pytest/Ruff/Black passed. |
 | 0.9.4 | Complete and verified | 0.9.4 / V9.4.0 | Commit `310ab3663f8b0da768484906a936db54a691db9f`; tag `v0.9.4`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.4); pytest/Ruff/Black passed. |
-| 0.9.5 | In progress | 0.9.5 / V9.5.0 | Quality, security, compatibility, and release readiness. |
+| 0.9.5 | Complete and verified | 0.9.5 / V9.5.0 | Commit `76c3310d182b857dbe33517cffa05aa3a285d736`; tag `v0.9.5`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.5); local and CI pytest/Ruff/Black plus dependency/Docker smoke passed. |
 | 1.0.0 | Pending | 1.0.0 / V10.0.0 | Resolve blockers and verify stable release scope. |
 
 ## Baseline verification
@@ -45,3 +45,11 @@ The synthetic data and ML lifecycle guide, bilingual README updates, changelog, 
 - Commits: `07fed22` bilingual user guides; `e32ad92` README/API/deployment guidance; `f09dd0a` release notes/checklist; `310ab36` package/Docker version 0.9.4; tracker follow-up recorded after publication.
 - Checks: `pytest -q`, `ruff check .`, `black --check .`, local Markdown links, documented request-schema validation, CLI help, and `git diff --check` passed. Docker runtime and native Linux/macOS execution were not independently tested in this documentation release.
 - Tag `v0.9.4` points to `310ab3663f8b0da768484906a936db54a691db9f`. Published release: https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.4.
+
+## 0.9.5 verification record
+
+- Commits: `6b5b92a` patched the vulnerable OpenTelemetry runtime pin; `938207b` added the bilingual release-readiness guides; `4aab0ee` updated release documentation/checklists; `76c3310` bumped package/Docker version to 0.9.5; `b7128d8` recorded CI evidence.
+- Local `pytest -q`, `ruff check .`, `black --check .`, `pip check`, dependency-range validation, `docker compose config --quiet`, and Markdown-link checks passed. pip-audit passed after the lock update.
+- GitHub Actions run [47221039007](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/actions/runs/47221039007) passed both jobs, including Docker build/startup, HTTP smoke, and persistence across restart.
+- Annotated tag `v0.9.5` points to CI-tested commit `76c3310d182b857dbe33517cffa05aa3a285d736`. Published release: https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.5.
+- The final 1.0.0 release still needs its own exact-commit validation. Public production deployment and real-world prediction validity remain outside the supported claims.

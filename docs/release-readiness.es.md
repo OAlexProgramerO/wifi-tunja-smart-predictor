@@ -37,3 +37,7 @@ Esta revisión evalúa el repositorio como aplicación demostrativa de portafoli
 | No se ejecutó Python nativo en Linux/macOS desde este equipo. | Compose es la ruta de despliegue que se podrá verificar mediante CI; la resolución local puede variar por plataforma. | Brecha de evidencia de compatibilidad; no afirmar validación por sistema operativo. |
 
 El software puede denominarse release estable de portafolio 1.0.0 solo si las compuertas pasan para su commit exacto. “Estable” describe la interfaz y el proceso de release, no la preparación para producción ni la validez de pronósticos reales.
+
+## Resultado de verificación V9.5.0
+
+El candidato V9.5.0 en el commit `76c3310d182b857dbe33517cffa05aa3a285d736` pasó las comprobaciones locales y la ejecución GitHub Actions [47221039007](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/actions/runs/47221039007), incluidos build/inicio Docker, smoke HTTP y persistencia. Se publicó en el tag anotado `v0.9.5`: https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.5. Esto no cierra las compuertas independientes de 1.0.0.

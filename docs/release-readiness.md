@@ -37,3 +37,7 @@ This review checks the repository as a documented synthetic-data portfolio appli
 | Native Linux/macOS local Python setup was not exercised on this workstation. | Docker Compose is the verified deployment path when its CI job passes; local dependency resolution may vary by platform. | Compatibility evidence gap; do not claim OS-specific validation. |
 
 The software may be called a stable 1.0.0 portfolio release only after the release gates pass for its exact commit. “Stable” describes the project interface/release process, not production readiness or real-world forecast validation.
+
+## V9.5.0 verification outcome
+
+The V9.5.0 candidate at commit `76c3310d182b857dbe33517cffa05aa3a285d736` passed local checks and GitHub Actions run [47221039007](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/actions/runs/47221039007), including container build, service startup, HTTP smoke, and persistence. It was published at annotated tag `v0.9.5`: https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.5. This does not close the separate final 1.0.0 gates above.
