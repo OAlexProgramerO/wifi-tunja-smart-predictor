@@ -42,6 +42,10 @@ Published product V9.1.0 / package 0.9.1 at tag v0.9.1; release: https://github.
 - [x] Experiment, policy, audit and drift context linked to existing guides.
 - [x] English and Spanish README sections link to the lifecycle guide; synthetic-only limitation is explicit.
 
+## V9.3.0 verified
+
+Published as package 0.9.3 / product V9.3.0 at tag `v0.9.3`. `pytest -q`, `ruff check .`, `black --check .`, README link validation, and `git diff --check` passed. See [the roadmap record](roadmap-to-1.0.md) for the commit and release URL. Docker runtime was not exercised for this documentation release.
+
 ## V9.2.0 verified
 
 Architecture documentation is published at package 0.9.2 / product V9.2.0, tag v0.9.2. Docker runtime was not independently validated for this documentation-only phase.

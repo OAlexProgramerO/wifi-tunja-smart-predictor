@@ -6,7 +6,7 @@ The requested mapping is V9.1.0/0.9.1, V9.2.0/0.9.2, V9.3.0/0.9.3, V9.4.0/0.9.4,
 | --- | --- | --- | --- |
 | 0.9.1 | Complete and verified | 0.9.1 / V9.1.0 | Commit `f6ece6a471b128768da9efd2942f8ce2ecd835a4`; tag `v0.9.1`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.1); pytest/Ruff/Black passed. |
 | 0.9.2 | Complete and verified | 0.9.2 / V9.2.0 | Commit `ebd0c6919b4ee90066a8ffb8816ec0f98c5d06af`; tag `v0.9.2`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.2); pytest/Ruff/Black passed. |
-| 0.9.3 | In progress | 0.9.3 / V9.3.0 | Synthetic data schema, feature/target handling, chronology, models, metrics, experiment provenance, drift and audit boundaries. |
+| 0.9.3 | Complete and verified | 0.9.3 / V9.3.0 | Commit `1ab66ab7e3ead9b80a11a234ca281a03e3e9224a`; tag `v0.9.3`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.3); pytest/Ruff/Black passed. |
 | 0.9.4 | Pending | 0.9.4 / V9.4.0 | User guide, API, installation, and operations. |
 | 0.9.5 | Pending | 0.9.5 / V9.5.0 | Quality, security, compatibility, and release readiness. |
 | 1.0.0 | Pending | 1.0.0 / V10.0.0 | Resolve blockers and verify stable release scope. |
@@ -32,4 +32,10 @@ Each phase is recorded only after validation and publication are verified. Docke
 
 ## 0.9.3 status
 
-The synthetic data and ML lifecycle guide, bilingual README updates, changelog, documentation checklist, and package/Docker version references are prepared. Validation and publication remain pending until checks and remote release verification complete.
+The synthetic data and ML lifecycle guide, bilingual README updates, changelog, documentation checklist, and package/Docker version references are published.
+
+## 0.9.3 verification record
+
+- Commits: `b413d8e` lifecycle guide; `e9510c8` bilingual documentation; `1ab66ab` package/Docker version 0.9.3; tracker follow-up recorded after publication.
+- Checks: `pytest -q`, `ruff check .`, `black --check .`, local README links, and `git diff --check` passed. Docker runtime was not exercised because this was a documentation and version-reference release.
+- Tag `v0.9.3` points to `1ab66ab7e3ead9b80a11a234ca281a03e3e9224a`. Published release: https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.3.
