@@ -1,4 +1,60 @@
-# Referencia de API — evaluación temporal V6.3.0 y experimentos
+# Referencia de API — WiFi Tunja Smart Predictor
+
+## Servicios y ejemplos de solicitud actuales
+
+El servicio principal escucha en el puerto 8000 y el asistente determinista en el 8001. En Docker, el navegador abre `localhost`, mientras que las llamadas entre servicios usan nombres DNS de Compose. OpenAPI en `http://localhost:8000/docs` y `http://localhost:8001/docs` muestra los esquemas completos actuales y formularios interactivos.
+
+| Servicio y grupo | Operaciones | Respuesta |
+| --- | --- | --- |
+| Principal: `/health`, `/ready` | Estado/versión del proceso y preparación de recursos. | Estado y versión; preparación devuelve 503 sanitizado si faltan recursos requeridos. |
+| Principal: `/model-info`, `/model-diagnostics`, `/evaluation/temporal` | Leer metadatos/diagnósticos o solicitar evaluación temporal acotada. | Procedencia de artefactos/evaluación; la evaluación es sintética. |
+| Principal: `/predict`, `/scenario/predict`, `/locations` | Clasificar una fila explícita de características, ejecutar escenario o listar ubicaciones sintéticas admitidas. | Predicción, trazabilidad, aviso o ubicaciones acotadas. |
+| Principal: `/experiments` | Crear escenarios/what-if/optimizaciones/robustez; listar, comparar, recuperar y exportar ejecuciones. | Registros e informes de experimentos guardados. |
+| Principal: `/ml-experiments` | Crear/listar ejecuciones candidatas; comparar, evaluar gates/políticas e inspeccionar historial e informes de políticas/auditoría. | Metadatos sintéticos persistidos; no promueve modelos productivos. |
+| Principal: `/connectivity` | Leer fuentes, análisis MinTIC, comparaciones, calidad, concentración e historial de actualización. | Estadísticas descriptivas oficiales de internet fijo con vigencia/procedencia; falta de datos no equivale a cero. |
+| Principal: `/architecture/diagnostics`, `/observability/diagnostics`, `/model-artifacts/inventory`, `/model-runs/comparison`, `/drift/monitor` | Diagnósticos de solo lectura de sistema, servicios, artefactos, comparación de candidatos y deriva sintética. | Estado/metadatos sanitizados; disponibilidad desconocida se distingue de un fallo. |
+| Asistente: `/health`, `/ready`, `/suggestions`, `/chat`, `/dataset/query`, `/observability/metrics` | Revisar servicio, sugerencias, preguntar determinísticamente, agregar datos permitidos o inspeccionar métricas del proceso. | Respuesta basada en herramientas o agregado acotado; no se usa LLM. |
+
+Solicitud y respuesta de salud (la versión depende del paquete instalado):
+
+```sh
+curl http://localhost:8000/health
+```
+
+```json
+{"status":"ok","project":"WiFi Tunja Smart Predictor","version":"0.9.4"}
+```
+
+Ejemplo de pregunta al asistente:
+
+```sh
+curl -X POST http://localhost:8001/chat -H 'Content-Type: application/json' \
+  -d '{"message":"¿Cómo es históricamente la demanda?"}'
+```
+
+El contrato de respuesta incluye `answer`, `intent`, `sources`, `scenario`, `structured_result` y `session_id`; algunos campos pueden ser nulos. Forma de ejemplo: `{"answer":"<respuesta>","intent":"<intención>","sources":[],"scenario":null,"structured_result":null,"session_id":"<sesión>"}`. El contenido depende de los datos sintéticos disponibles y la intención reconocida.
+
+Consulta agregada permitida, agrupada por nivel sintético de demanda:
+
+```sh
+curl -X POST http://localhost:8001/dataset/query -H 'Content-Type: application/json' \
+  -d '{"metric":"count","group_by":["demand_level"],"filters":{"hour":18}}'
+```
+
+La respuesta contiene `result`, el `disclaimer` de datos sintéticos y la consulta normalizada `query`. Las filas agrupadas incluyen la clave de grupo, agregado y número de filas. Los valores dependen del dataset generado. Columnas/filtros no admitidos o valores inválidos responden HTTP 422. No envíe secretos ni información personal.
+
+Crear una evaluación de candidato sintético (el candidato está permitido y la ejecución se guarda en el historial existente):
+
+```sh
+curl -X POST http://localhost:8000/ml-experiments \
+  -H 'Content-Type: application/json' \
+  -H 'X-Idempotency-Key: guide-run-001' \
+  -d '{"task":"classification","model_candidate":"logistic_regression","evaluation_split":"validation","hyperparameters":{"C":1.0}}'
+```
+
+La ruta responde HTTP 201 con un registro de experimento: ID generado, estado, configuración normalizada, métricas/procedencia al completar y fallo sanitizado si corresponde. Repetir la clave de idempotencia reutiliza la ejecución. Solo guarda registros de evaluación sintética; no reemplaza artefactos de modelos.
+
+Las secciones siguientes describen rutas de experimentos y flujos ML. Use el documento OpenAPI activo como fuente final para campos obligatorios, límites y modelos de respuesta; esta guía no sustituye la validación de las rutas.
 
 V8.1 agrega rutas sincrónicas para experimentos ML sintéticos: `POST /ml-experiments`, `GET /ml-experiments?limit=20&offset=0`, `GET /ml-experiments/{experiment_id}` y `GET /ml-experiments/{experiment_id}/report`. La creación define tarea, candidato permitido, partición validation/test e hiperparámetros acotados; `X-Idempotency-Key` opcional hace seguros los reintentos. Las páginas se limitan a 100 registros. Solo se escribe en una tabla aditiva del historial; nunca se modifican artefactos. Consulte la [guía de orquestación de experimentos](experiment-orchestration.es.md).
 

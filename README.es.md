@@ -1,4 +1,4 @@
-# WiFi Tunja Smart Predictor — V9.3.0
+# WiFi Tunja Smart Predictor — V9.4.0
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://www.python.org/) [![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E)](https://scikit-learn.org/) [![FastAPI](https://img.shields.io/badge/FastAPI-API-009688)](https://fastapi.tiangolo.com/) [![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B)](https://streamlit.io/) [![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC)](https://pytest.org/) [![Licencia MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -9,11 +9,14 @@ Leer en [English](README.md)
 - [Propósito y funcionalidades](#1-descripción-del-proyecto) · [Arquitectura](docs/architecture.md) · [API](docs/api.es.md)
 - [Metodología ML sintética](docs/methodology.md) · [Diccionario de datos](docs/data_dictionary.md) · [Limitaciones](docs/limitations.md)
 - [Datos sintéticos y ciclo de vida ML](docs/ml-lifecycle.md)
+- [Guía de usuario](docs/user-guide.es.md) · [Referencia API](docs/api.es.md) · [Despliegue](docs/deployment.md)
 - [Instalación y Docker](#inicio-rápido-con-docker) · [Solución de problemas](#40-solución-de-problemas-y-soporte)
 - [Catálogo de versiones](docs/release-history.md) · [Glosario](docs/glossary.md) · [Lista de cobertura](docs/documentation-checklist.md)
 - [Hoja de ruta hacia 1.0.0 estable](docs/roadmap-to-1.0.md)
 
-**Versión actual:** Producto V9.3.0; paquete Python e imagen Docker `0.9.3`. Consulte la [propuesta de arquitectura V9](docs/v9-architecture-proposal.md), la [guía de arquitectura](docs/architecture.md), la [guía de datos sintéticos y ciclo de vida ML](docs/ml-lifecycle.md), la [referencia API](docs/api.es.md), la [guía de auditoría de evaluaciones](docs/evaluation-audit-trail.es.md), la [guía de exportación y verificación offline](docs/evaluation-audit-export.es.md), la [guía de monitoreo de deriva sintética](docs/synthetic-drift-monitoring.es.md), la [guía de orquestación de experimentos](docs/experiment-orchestration.es.md), la [guía de comparación avanzada](docs/experiment-comparison.es.md), la [guía de gates de evaluación](docs/experiment-evaluation-gates.es.md), la [guía del registro reutilizable de políticas](docs/evaluation-policy-registry.es.md), la [guía de inventario de artefactos ML](docs/model-artifact-inventory.md), la [guía de comparación de ejecuciones ML](docs/model-run-comparison.es.md) y el [historial de versiones](docs/release-history.md).
+**Versión actual:** Producto V9.4.0; paquete Python e imagen Docker `0.9.4`. Comience con la [guía de usuario](docs/user-guide.es.md); consulte también la [propuesta de arquitectura V9](docs/v9-architecture-proposal.md), la [guía de arquitectura](docs/architecture.md), la [guía de datos sintéticos y ciclo de vida ML](docs/ml-lifecycle.md), la [referencia API](docs/api.es.md), [despliegue](docs/deployment.md), la [guía de auditoría de evaluaciones](docs/evaluation-audit-trail.es.md), la [guía de exportación y verificación offline](docs/evaluation-audit-export.es.md), la [guía de monitoreo de deriva sintética](docs/synthetic-drift-monitoring.es.md), la [guía de orquestación de experimentos](docs/experiment-orchestration.es.md), la [guía de comparación avanzada](docs/experiment-comparison.es.md), la [guía de gates de evaluación](docs/experiment-evaluation-gates.es.md), la [guía del registro reutilizable de políticas](docs/evaluation-policy-registry.es.md), la [guía de inventario de artefactos ML](docs/model-artifact-inventory.md), la [guía de comparación de ejecuciones ML](docs/model-run-comparison.es.md) y el [historial de versiones](docs/release-history.md).
+
+V9.4.0 agrega una guía práctica de secciones existentes del dashboard, inicio local/Docker, ejemplos del asistente, rutas de API, verificación offline de auditorías, configuración, persistencia segura y solución de problemas. Los esquemas completos están en las páginas OpenAPI activas.
 
 V9.3.0 agrega una guía basada en el código sobre el dataset sintético, su validación, límites de objetivos y características, evaluación cronológica, métricas, procedencia de artefactos, experimentos y monitoreo de deriva. Estos flujos usan únicamente datos generados; no validan pronósticos con demanda WiFi pública real en Tunja.
 
@@ -254,35 +257,35 @@ La aplicación está en `app/dashboard.py`; las operaciones mediadas por API usa
 
 ## 30. Predicción de escenarios y significado de objetivos
 
-Las solicitudes describen tiempo y categorías de ubicación sintéticas. El clasificador estima el objetivo sintético `demand_level`; el regresor estima `connections_next_hour`. Son resultados demostrativos basados en artefactos ajustados y supuestos del generador. No son conteos de usuarios conectados, mediciones de tráfico ni pronósticos calibrados de servicio. Consulte [predicción de escenarios](scenario_prediction.md) y [la guía API](api.es.md).
+Las solicitudes describen tiempo y categorías de ubicación sintéticas. El clasificador estima el objetivo sintético `demand_level`; el regresor estima `connections_next_hour`. Son resultados demostrativos basados en artefactos ajustados y supuestos del generador. No son conteos de usuarios conectados, mediciones de tráfico ni pronósticos calibrados de servicio. Consulte [predicción de escenarios](docs/scenario_prediction.md) y [la guía API](docs/api.es.md).
 
 ## 31. Asistente determinista
 
-El asistente usa una estructura determinista de intenciones/proveedores, no un modelo de lenguaje alojado. Saludos, identidad/capacidades, resúmenes históricos y preguntas de escenarios se dirigen a herramientas permitidas y contexto acotado. Las consultas incompatibles deben recibir una limitación o una solicitud de aclaración, no un resultado inventado. Consulte [comportamiento y ejemplos del asistente](assistant.md).
+El asistente usa una estructura determinista de intenciones/proveedores, no un modelo de lenguaje alojado. Saludos, identidad/capacidades, resúmenes históricos y preguntas de escenarios se dirigen a herramientas permitidas y contexto acotado. Las consultas incompatibles deben recibir una limitación o una solicitud de aclaración, no un resultado inventado. Consulte [comportamiento y ejemplos del asistente](docs/assistant.md).
 
 ## 32. Registros oficiales de conectividad
 
-La integración opcional MinTIC obtiene registros municipales de suscripciones/accesos fijos, valida la estructura de origen y usa una copia local cuando está disponible. El dashboard puede mostrar periodos, resúmenes de proveedores/tecnologías, estado de actualización, calidad, exportaciones y comparaciones cuando los datos lo permiten. Suscripciones y concentración de proveedores no miden tráfico WiFi, cobertura, calidad, congestión ni saturación. Consulte [conectividad oficial](official-connectivity.es.md).
+La integración opcional MinTIC obtiene registros municipales de suscripciones/accesos fijos, valida la estructura de origen y usa una copia local cuando está disponible. El dashboard puede mostrar periodos, resúmenes de proveedores/tecnologías, estado de actualización, calidad, exportaciones y comparaciones cuando los datos lo permiten. Suscripciones y concentración de proveedores no miden tráfico WiFi, cobertura, calidad, congestión ni saturación. Consulte [conectividad oficial](docs/official-connectivity.es.md).
 
 ## 33. Experimentos, políticas y criterios
 
-El orquestador ML ejecuta un clasificador o regresor permitido sobre datos sintéticos y particiones cronológicas. Los registros guardados incluyen configuración y procedencia. Las comparaciones rechazan contextos incompatibles; los perfiles de política definen criterios de métricas; los gates informan `PASSED`, `FAILED` o `INCONCLUSIVE`. Ninguno reentrena artefactos de producción ni promueve modelos. Consulte [orquestación](experiment-orchestration.es.md), [comparación](experiment-comparison.es.md) y [registro de políticas](evaluation-policy-registry.es.md).
+El orquestador ML ejecuta un clasificador o regresor permitido sobre datos sintéticos y particiones cronológicas. Los registros guardados incluyen configuración y procedencia. Las comparaciones rechazan contextos incompatibles; los perfiles de política definen criterios de métricas; los gates informan `PASSED`, `FAILED` o `INCONCLUSIVE`. Ninguno reentrena artefactos de producción ni promueve modelos. Consulte [orquestación](docs/experiment-orchestration.es.md), [comparación](docs/experiment-comparison.es.md) y [registro de políticas](docs/evaluation-policy-registry.es.md).
 
 ## 34. Deriva, artefactos y trazabilidad
 
-Los informes de deriva comparan distribuciones de características sintéticas y excluyen objetivos e información futura. El inventario revisa archivos de modelos y metadatos esperados sin reentrenar silenciosamente. Los informes de ejecuciones incluyen huellas, versiones, fechas y evidencia de ventanas cuando está disponible. Estos controles mejoran reproducibilidad local, pero no demuestran precisión real ni autenticidad. Consulte [monitoreo de deriva](synthetic-drift-monitoring.es.md), [inventario de artefactos](model-artifact-inventory.md) y [comparación de ejecuciones](model-run-comparison.es.md).
+Los informes de deriva comparan distribuciones de características sintéticas y excluyen objetivos e información futura. El inventario revisa archivos de modelos y metadatos esperados sin reentrenar silenciosamente. Los informes de ejecuciones incluyen huellas, versiones, fechas y evidencia de ventanas cuando está disponible. Estos controles mejoran reproducibilidad local, pero no demuestran precisión real ni autenticidad. Consulte [monitoreo de deriva](docs/synthetic-drift-monitoring.es.md), [inventario de artefactos](docs/model-artifact-inventory.md) y [comparación de ejecuciones](docs/model-run-comparison.es.md).
 
 ## 35. Evidencia de auditoría y herramientas offline
 
-El historial de evaluaciones de políticas y los registros de auditoría se guardan localmente en SQLite. Manifiestos de exportación y comandos del historial permiten verificaciones offline de consistencia y resúmenes de metadatos. Los diagnósticos de snapshots y su comparación pueden inspeccionar evidencia JSON/CSV sin consultar la base de la aplicación. Los digests SHA-256 detectan inconsistencias locales bajo la serialización documentada; no impiden que una persona con privilegios cambie registros y digests. Consulte [auditoría](evaluation-audit-trail.es.md) y [exportaciones](evaluation-audit-export.es.md).
+El historial de evaluaciones de políticas y los registros de auditoría se guardan localmente en SQLite. Manifiestos de exportación y comandos del historial permiten verificaciones offline de consistencia y resúmenes de metadatos. Los diagnósticos de snapshots y su comparación pueden inspeccionar evidencia JSON/CSV sin consultar la base de la aplicación. Los digests SHA-256 detectan inconsistencias locales bajo la serialización documentada; no impiden que una persona con privilegios cambie registros y digests. Consulte [auditoría](docs/evaluation-audit-trail.es.md) y [exportaciones](docs/evaluation-audit-export.es.md).
 
 ## 36. Ciclo de datos y reproducibilidad
 
-El flujo local genera CSV sintético, prepara características, entrena artefactos de clasificación/regresión y evalúa resultados. En Docker, `runtime-init` realiza la inicialización inicial en volúmenes con nombre; los scripts locales sirven para desarrollo. La reproducción depende de la revisión de código, bytes del dataset, configuración, dependencias y semilla aleatoria, no solo del nombre del modelo. Consulte [metodología](methodology.md) y [diccionario de datos](data_dictionary.md).
+El flujo local genera CSV sintético, prepara características, entrena artefactos de clasificación/regresión y evalúa resultados. En Docker, `runtime-init` realiza la inicialización inicial en volúmenes con nombre; los scripts locales sirven para desarrollo. La reproducción depende de la revisión de código, bytes del dataset, configuración, dependencias y semilla aleatoria, no solo del nombre del modelo. Consulte [metodología](docs/methodology.md) y [diccionario de datos](docs/data_dictionary.md).
 
 ## 37. Configuración, entorno y dependencias
 
-Los metadatos en `pyproject.toml` definen dependencias y versión mínima de Python. Las rutas y valores predeterminados están en `src/wifi_tunja_smart_predictor/config.py`; la configuración carga valores opcionales del entorno. No incluya `.env` ni secretos de Streamlit en Git. Docker usa servicios y volúmenes declarados en Compose. Consulte [despliegue](deployment.md) y [notas de Docker para desarrollo](docker-for-developers.md).
+Los metadatos en `pyproject.toml` definen dependencias y versión mínima de Python. Las rutas y valores predeterminados están en `src/wifi_tunja_smart_predictor/config.py`; la configuración carga valores opcionales del entorno. No incluya `.env` ni secretos de Streamlit en Git. Docker usa servicios y volúmenes declarados en Compose. Consulte [despliegue](docs/deployment.md) y [notas de Docker para desarrollo](docs/docker-for-developers.md).
 
 ## 38. Persistencia, retención y copias de seguridad
 
@@ -290,7 +293,7 @@ Los volúmenes con nombre de Compose conservan datasets, modelos e informes gene
 
 ## 39. Privacidad y estado de seguridad
 
-Entre las medidas implementadas están validación de esquemas de solicitud, acceso permitido a datos del asistente, logs cuidadosos con privacidad, procesamiento local de informes cargados y respuestas de diagnóstico sanitizadas en módulos relevantes. Esto no constituye un programa completo de seguridad de producción: la demostración no incluye autenticación, autorización, terminación TLS, secretos administrados, limitación de tráfico ni pruebas de penetración. Revise [seguridad](security.md) y [limitaciones](limitations.md).
+Entre las medidas implementadas están validación de esquemas de solicitud, acceso permitido a datos del asistente, logs cuidadosos con privacidad, procesamiento local de informes cargados y respuestas de diagnóstico sanitizadas en módulos relevantes. Esto no constituye un programa completo de seguridad de producción: la demostración no incluye autenticación, autorización, terminación TLS, secretos administrados, limitación de tráfico ni pruebas de penetración. Revise [seguridad](docs/security.md) y [limitaciones](docs/limitations.md).
 
 ## 40. Solución de problemas y soporte
 
@@ -303,7 +306,7 @@ Reporte errores y proponga cambios mediante GitHub Issues. No incluya credencial
 
 ## 41. Navegación de documentación
 
-Empiece por este README y continúe con [arquitectura](architecture.md), [referencia API](api.es.md), [asistente](assistant.md), [diccionario de datos](data_dictionary.md), [metodología](methodology.md), [despliegue](deployment.md), [seguridad](security.md), [limitaciones](limitations.md) y el [catálogo completo de versiones](release-history.md). El [glosario bilingüe](glossary.md) define términos frecuentes. La cobertura se registra en la [lista de verificación](documentation-checklist.md).
+Empiece por este README y continúe con [arquitectura](docs/architecture.md), [referencia API](docs/api.es.md), [asistente](docs/assistant.md), [diccionario de datos](docs/data_dictionary.md), [metodología](docs/methodology.md), [despliegue](docs/deployment.md), [seguridad](docs/security.md), [limitaciones](docs/limitations.md) y el [catálogo completo de versiones](docs/release-history.md). El [glosario bilingüe](docs/glossary.md) define términos frecuentes. La cobertura se registra en la [lista de verificación](docs/documentation-checklist.md).
 
 ## 42. Contribuciones y reconocimientos
 
@@ -311,4 +314,4 @@ Antes de proponer un cambio, identifique el flujo afectado y preserve la separac
 
 ## 43. Glosario
 
-Consulte el [glosario bilingüe del proyecto](glossary.md) para términos como partición cronológica, deriva, procedencia, datos sintéticos, MinTIC y digest de verificación local.
+Consulte el [glosario bilingüe del proyecto](docs/glossary.md) para términos como partición cronológica, deriva, procedencia, datos sintéticos, MinTIC y digest de verificación local.

@@ -1,4 +1,6 @@
-# One-command Docker deployment (V3.9)
+# Deployment and operations
+
+For first-run steps and a tour of the dashboard, see the [English user guide](user-guide.md) or [guía de usuario](user-guide.es.md). This document records the Docker and local runtime configuration used by this repository.
 
 This setup runs the existing main FastAPI API, deterministic assistant API, and Streamlit dashboard from one application image. A fresh clone needs Docker Desktop or Docker Engine with Compose v2 running; it does not need host Python, local package installation, generated data, model files, or an `.env` file. Compose targets `linux/amd64`, matching the Python 3.12 Bookworm image and hash lock; Docker Desktop can emulate this target on ARM hosts.
 

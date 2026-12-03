@@ -1,4 +1,4 @@
-# WiFi Tunja Smart Predictor — V9.3.0
+# WiFi Tunja Smart Predictor — V9.4.0
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
@@ -14,11 +14,14 @@ Read this in [Español](README.es.md)
 - [Project purpose and features](#1-project-overview) · [Architecture](docs/architecture.md) · [API](docs/api.md)
 - [Synthetic ML methodology](docs/methodology.md) · [Data dictionary](docs/data_dictionary.md) · [Limitations](docs/limitations.md)
 - [Synthetic data and ML lifecycle](docs/ml-lifecycle.md)
+- [User guide](docs/user-guide.md) · [API reference](docs/api.md) · [Deployment](docs/deployment.md)
 - [Installation and Docker](#docker-quick-start) · [Troubleshooting](#40-troubleshooting-and-support)
 - [Release catalog](docs/release-history.md) · [Glossary](docs/glossary.md) · [Coverage checklist](docs/documentation-checklist.md)
 - [Roadmap to stable 1.0.0](docs/roadmap-to-1.0.md)
 
-**Current version:** Product V9.3.0; Python package and Docker image `0.9.3`. See the [V9 architecture proposal](docs/v9-architecture-proposal.md), [architecture guide](docs/architecture.md), [synthetic data and ML lifecycle](docs/ml-lifecycle.md), [API reference](docs/api.md), [evaluation audit trail guide](docs/evaluation-audit-trail.md), [audit evidence export and offline verification guide](docs/evaluation-audit-export.md), [synthetic drift monitoring guide](docs/synthetic-drift-monitoring.md), [experiment orchestration guide](docs/experiment-orchestration.md), [advanced experiment comparison guide](docs/experiment-comparison.md), [automated evaluation gates guide](docs/experiment-evaluation-gates.md), [reusable evaluation policy guide](docs/evaluation-policy-registry.md), [ML artifact inventory guide](docs/model-artifact-inventory.md), [model run comparison guide](docs/model-run-comparison.md), and [release history](docs/release-history.md).
+**Current version:** Product V9.4.0; Python package and Docker image `0.9.4`. Start with the [user guide](docs/user-guide.md), then see the [V9 architecture proposal](docs/v9-architecture-proposal.md), [architecture guide](docs/architecture.md), [synthetic data and ML lifecycle](docs/ml-lifecycle.md), [API reference](docs/api.md), [deployment](docs/deployment.md), [evaluation audit trail guide](docs/evaluation-audit-trail.md), [audit evidence export and offline verification guide](docs/evaluation-audit-export.md), [synthetic drift monitoring guide](docs/synthetic-drift-monitoring.md), [experiment orchestration guide](docs/experiment-orchestration.md), [advanced experiment comparison guide](docs/experiment-comparison.md), [automated evaluation gates guide](docs/experiment-evaluation-gates.md), [reusable evaluation policy guide](docs/evaluation-policy-registry.md), [ML artifact inventory guide](docs/model-artifact-inventory.md), [model run comparison guide](docs/model-run-comparison.md), and [release history](docs/release-history.md).
+
+V9.4.0 adds a practical onboarding guide for the existing dashboard sections, local/Docker startup, supported assistant examples, API entry points, offline audit verification, configuration, storage safety, and troubleshooting. Full route schemas remain in the live OpenAPI pages.
 
 V9.3.0 adds a source-based guide to the synthetic dataset, validation, target and feature boundaries, chronological evaluation, metrics, artifact provenance, experiments, and drift monitoring. These workflows use generated data only; they do not validate forecasts against real public WiFi demand in Tunja.
 
@@ -296,35 +299,35 @@ The app is `app/dashboard.py`; API-mediated operations use `src/wifi_tunja_smart
 
 ## 30. Scenario prediction and target meaning
 
-Scenario requests describe synthetic time and location categories. The classifier estimates the synthetic `demand_level`; the regressor estimates `connections_next_hour`. These outputs are demonstrations from fitted artifacts and generator assumptions. They are not connected-user counts, traffic measurements, or calibrated service-level forecasts. The API schemas and scenario service are documented in [scenario prediction](scenario_prediction.md) and [the API guide](api.md).
+Scenario requests describe synthetic time and location categories. The classifier estimates the synthetic `demand_level`; the regressor estimates `connections_next_hour`. These outputs are demonstrations from fitted artifacts and generator assumptions. They are not connected-user counts, traffic measurements, or calibrated service-level forecasts. The API schemas and scenario service are documented in [scenario prediction](docs/scenario_prediction.md) and [the API guide](docs/api.md).
 
 ## 31. Deterministic assistant
 
-The assistant uses a deterministic intent/provider structure rather than a hosted language model. Supported greetings, identity/capability questions, historical summaries, and scenario questions map to allowlisted tools and bounded context. Unsupported questions should receive a limitation or clarification response rather than an invented data result. See [assistant behavior and examples](assistant.md).
+The assistant uses a deterministic intent/provider structure rather than a hosted language model. Supported greetings, identity/capability questions, historical summaries, and scenario questions map to allowlisted tools and bounded context. Unsupported questions should receive a limitation or clarification response rather than an invented data result. See [assistant behavior and examples](docs/assistant.md).
 
 ## 32. Official connectivity records
 
-The optional MinTIC integration retrieves municipality-level fixed-internet subscription/access records, validates the source shape, and uses a local snapshot when available. The dashboard can show reporting periods, provider/technology summaries, source refresh status, quality diagnostics, exports, and period comparisons where source data supports them. Subscription counts and provider concentration do not measure WiFi traffic, coverage, quality, congestion, or saturation. See [official connectivity](official-connectivity.md).
+The optional MinTIC integration retrieves municipality-level fixed-internet subscription/access records, validates the source shape, and uses a local snapshot when available. The dashboard can show reporting periods, provider/technology summaries, source refresh status, quality diagnostics, exports, and period comparisons where source data supports them. Subscription counts and provider concentration do not measure WiFi traffic, coverage, quality, congestion, or saturation. See [official connectivity](docs/official-connectivity.md).
 
 ## 33. Experiments, policies, and gates
 
-The ML experiment orchestrator runs an allowlisted classifier or regressor against synthetic data using chronological partitions. Saved records carry configuration and provenance. Comparison rejects incompatible data/evaluation contexts; policy profiles define metric criteria; gates can report `PASSED`, `FAILED`, or `INCONCLUSIVE`. None of these workflows retrains production artifacts or promotes a model. See [orchestration](experiment-orchestration.md), [comparison](experiment-comparison.md), and [policy registry](evaluation-policy-registry.md).
+The ML experiment orchestrator runs an allowlisted classifier or regressor against synthetic data using chronological partitions. Saved records carry configuration and provenance. Comparison rejects incompatible data/evaluation contexts; policy profiles define metric criteria; gates can report `PASSED`, `FAILED`, or `INCONCLUSIVE`. None of these workflows retrains production artifacts or promotes a model. See [orchestration](docs/experiment-orchestration.md), [comparison](docs/experiment-comparison.md), and [policy registry](docs/evaluation-policy-registry.md).
 
 ## 34. Drift, artifacts, and result traceability
 
-Drift reports compare synthetic feature distributions and exclude targets/future information. Artifact inventory checks expected model files and metadata without silent retraining. Model-run reports carry fingerprints, versions, timestamps, and evaluation-window evidence where available. These controls improve local reproducibility; they do not demonstrate real-world accuracy or authenticity. See [drift monitoring](synthetic-drift-monitoring.md), [artifact inventory](model-artifact-inventory.md), and [model-run comparison](model-run-comparison.md).
+Drift reports compare synthetic feature distributions and exclude targets/future information. Artifact inventory checks expected model files and metadata without silent retraining. Model-run reports carry fingerprints, versions, timestamps, and evaluation-window evidence where available. These controls improve local reproducibility; they do not demonstrate real-world accuracy or authenticity. See [drift monitoring](docs/synthetic-drift-monitoring.md), [artifact inventory](docs/model-artifact-inventory.md), and [model-run comparison](docs/model-run-comparison.md).
 
 ## 35. Audit evidence and offline tools
 
-Policy evaluation history and audit records are stored locally in SQLite. Export manifests and verification-history commands support offline consistency checks and metadata summaries. Snapshot diagnostics and report comparison can inspect JSON/CSV evidence without using the application database. SHA-256 digests detect local inconsistencies under documented serialization; they do not prevent a privileged operator from rewriting records and digests. See [audit trail](evaluation-audit-trail.md) and [audit exports](evaluation-audit-export.md).
+Policy evaluation history and audit records are stored locally in SQLite. Export manifests and verification-history commands support offline consistency checks and metadata summaries. Snapshot diagnostics and report comparison can inspect JSON/CSV evidence without using the application database. SHA-256 digests detect local inconsistencies under documented serialization; they do not prevent a privileged operator from rewriting records and digests. See [audit trail](docs/evaluation-audit-trail.md) and [audit exports](docs/evaluation-audit-export.md).
 
 ## 36. Data lifecycle and reproducibility
 
-The local workflow generates raw synthetic CSV data, prepares features, trains classifier/regressor artifacts, and evaluates them. Docker `runtime-init` performs first-run initialization into named volumes; local scripts are available for development. Reproduction depends on source revision, dataset bytes, configuration, dependencies, and random seed—not merely on a model name. See [methodology](methodology.md) and [data dictionary](data_dictionary.md).
+The local workflow generates raw synthetic CSV data, prepares features, trains classifier/regressor artifacts, and evaluates them. Docker `runtime-init` performs first-run initialization into named volumes; local scripts are available for development. Reproduction depends on source revision, dataset bytes, configuration, dependencies, and random seed—not merely on a model name. See [methodology](docs/methodology.md) and [data dictionary](docs/data_dictionary.md).
 
 ## 37. Configuration, environment, and dependencies
 
-The package metadata in `pyproject.toml` defines Python dependencies and the supported minimum Python version. Runtime paths and application defaults are in `src/wifi_tunja_smart_predictor/config.py`; optional environment values are loaded by the application configuration. Never commit `.env` or Streamlit secrets. Docker uses Compose-defined service configuration and volumes. See [deployment](deployment.md) and [Docker development notes](docker-for-developers.md).
+The package metadata in `pyproject.toml` defines Python dependencies and the supported minimum Python version. Runtime paths and application defaults are in `src/wifi_tunja_smart_predictor/config.py`; optional environment values are loaded by the application configuration. Never commit `.env` or Streamlit secrets. Docker uses Compose-defined service configuration and volumes. See [deployment](docs/deployment.md) and [Docker development notes](docs/docker-for-developers.md).
 
 ## 38. Persistence, retention, and backup
 
@@ -332,7 +335,7 @@ Compose named volumes retain generated datasets, models, and reports between nor
 
 ## 39. Privacy and security status
 
-Implemented measures include request-schema validation, allowlisted assistant data access, privacy-aware logs, local processing of uploaded diagnostics, and sanitized diagnostic responses in relevant modules. This is not a full production security program: authentication, authorization, TLS termination, managed secrets, rate limiting, and penetration testing are not supplied by the demo. Review [security](security.md) and [limitations](limitations.md) before deployment.
+Implemented measures include request-schema validation, allowlisted assistant data access, privacy-aware logs, local processing of uploaded diagnostics, and sanitized diagnostic responses in relevant modules. This is not a full production security program: authentication, authorization, TLS termination, managed secrets, rate limiting, and penetration testing are not supplied by the demo. Review [security](docs/security.md) and [limitations](docs/limitations.md) before deployment.
 
 ## 40. Troubleshooting and support
 
@@ -345,7 +348,7 @@ Report bugs and propose changes through the repository's GitHub Issues. Do not i
 
 ## 41. Documentation navigation
 
-Start with this README, then use [architecture](architecture.md), [API reference](api.md), [assistant guide](assistant.md), [data dictionary](data_dictionary.md), [methodology](methodology.md), [deployment](deployment.md), [security](security.md), [limitations](limitations.md), and the [complete release catalog](release-history.md). The bilingual [glossary](glossary.md) defines recurring terms. Documentation completeness is tracked in [the coverage checklist](documentation-checklist.md).
+Start with this README, then use [architecture](docs/architecture.md), [API reference](docs/api.md), [assistant guide](docs/assistant.md), [data dictionary](docs/data_dictionary.md), [methodology](docs/methodology.md), [deployment](docs/deployment.md), [security](docs/security.md), [limitations](docs/limitations.md), and the [complete release catalog](docs/release-history.md). The bilingual [glossary](docs/glossary.md) defines recurring terms. Documentation completeness is tracked in [the coverage checklist](docs/documentation-checklist.md).
 
 ## 42. Contributing and acknowledgements
 
@@ -353,4 +356,4 @@ Before proposing a change, identify the affected workflow and preserve the synth
 
 ## 43. Glossary
 
-See the [bilingual project glossary](glossary.md) for terms including chronological split, drift, provenance, synthetic data, MinTIC, and local verification digest.
+See the [bilingual project glossary](docs/glossary.md) for terms including chronological split, drift, provenance, synthetic data, MinTIC, and local verification digest.

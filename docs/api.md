@@ -1,4 +1,60 @@
-# API reference
+# API reference — WiFi Tunja Smart Predictor
+
+## Current API entry points and request examples
+
+The main service listens on port 8000 and the deterministic assistant on 8001. In Docker, browser clients open `localhost`; service-to-service calls use Compose DNS names. OpenAPI at `http://localhost:8000/docs` and `http://localhost:8001/docs` provides the current complete schemas and interactive request forms.
+
+| Service and route group | Main operations | Response content |
+| --- | --- | --- |
+| Main: `/health`, `/ready` | Process/version and runtime readiness checks. | Status/version; readiness returns a sanitized 503 when required resources are unavailable. |
+| Main: `/model-info`, `/model-diagnostics`, `/evaluation/temporal` | Read model metadata/diagnostics or request bounded temporal evaluation. | Artifact and evaluation provenance; generated evaluation is synthetic. |
+| Main: `/predict`, `/scenario/predict`, `/locations` | Classify an explicitly supplied feature record, run a scenario, or list supported synthetic locations. | Prediction, traceability, disclaimer, or bounded location data. |
+| Main: `/experiments` | Create scenarios/what-if/optimizations/robustness runs; list, compare, retrieve, and export saved records. | Saved experiment records and reports. |
+| Main: `/ml-experiments` | Create/list candidate runs; compare runs, evaluate gates/policies, and inspect policy-run/audit history and reports. | Persisted synthetic experiment/evaluation metadata; no production model promotion. |
+| Main: `/connectivity` | Read sources, municipal MinTIC analysis, comparisons, quality, concentration, and refresh history. | Official fixed-internet descriptive statistics with snapshot freshness and provenance; unavailable data is not zero. |
+| Main: `/architecture/diagnostics`, `/observability/diagnostics`, `/model-artifacts/inventory`, `/model-runs/comparison`, `/drift/monitor` | Read-only system, service, artifact, candidate-comparison, and synthetic-feature drift diagnostics. | Sanitized status/metadata; unavailable checks remain distinct from failures. |
+| Assistant: `/health`, `/ready`, `/suggestions`, `/chat`, `/dataset/query`, `/observability/metrics` | Check service, get supported prompts, ask a deterministic question, run an allowlisted aggregate query, or inspect in-process metrics. | Tool-grounded answer or bounded aggregate result; no LLM is used. |
+
+Health request and response (the version changes with the installed package):
+
+```sh
+curl http://localhost:8000/health
+```
+
+```json
+{"status":"ok","project":"WiFi Tunja Smart Predictor","version":"0.9.4"}
+```
+
+Example assistant question:
+
+```sh
+curl -X POST http://localhost:8001/chat -H 'Content-Type: application/json' \
+  -d '{"message":"How is demand historically?"}'
+```
+
+The response contract includes `answer`, `intent`, `sources`, `scenario`, `structured_result`, and `session_id`; optional fields may be null. A sample shape is `{"answer":"<answer>","intent":"<intent>","sources":[],"scenario":null,"structured_result":null,"session_id":"<session>"}`. Content depends on the available synthetic data and matched intent.
+
+Example allowlisted aggregate query, grouped by synthetic demand level:
+
+```sh
+curl -X POST http://localhost:8001/dataset/query -H 'Content-Type: application/json' \
+  -d '{"metric":"count","group_by":["demand_level"],"filters":{"hour":18}}'
+```
+
+The response wraps `result`, the synthetic-data `disclaimer`, and the normalized `query`. Group rows include their group key, aggregate fields, and row count. Numeric values depend on the generated dataset. Unsupported columns/filters or invalid values return HTTP 422. Do not send secrets or personal information in requests.
+
+Create one synthetic candidate evaluation (the candidate is allowlisted and the run is persisted in the existing experiment history):
+
+```sh
+curl -X POST http://localhost:8000/ml-experiments \
+  -H 'Content-Type: application/json' \
+  -H 'X-Idempotency-Key: guide-run-001' \
+  -d '{"task":"classification","model_candidate":"logistic_regression","evaluation_split":"validation","hyperparameters":{"C":1.0}}'
+```
+
+The route returns HTTP 201 and an experiment record with generated ID, status, normalized configuration, metrics/provenance when complete, and any sanitized failure. Retrying with the same idempotency key reuses the same run. Only synthetic evaluation records are written; model artifacts are not replaced.
+
+The remaining sections document the historical experiment routes and newer ML workflows. Use the schemas exposed by the live OpenAPI document as the final source for required fields, bounds, and response models; this reference does not replace route validation.
 
 ## V5 experiment routes
 
