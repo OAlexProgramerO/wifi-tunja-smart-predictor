@@ -1,73 +1,83 @@
-## V9.0.0 — Unified operational overview
+## V9.1.0 — Complete bilingual documentation
 
-Adds an Overview workflow map linking existing scenario analysis, synthetic evaluation, drift, experiment history, and local evidence tools. It preserves existing services and clearly separates official MinTIC descriptive data. Product V9.0.0 maps to Python/Docker 0.9.0.
+Expanded equivalent English and Spanish READMEs, added a 56-tag Git evidence catalog, bilingual glossary, and documentation coverage checklist. Python/Docker package version 0.9.1; tag naming follows the roadmap's explicit package-style tag list.
 
-## V9.0.0 — Resumen operativo integrado
+## V9.1.0 — Documentación bilingüe completa
 
-Agrega un mapa de flujos en Overview que conecta análisis de escenarios, evaluación sintética, deriva, historial de experimentos y herramientas de evidencia local. Reutiliza servicios y mantiene separados los datos descriptivos oficiales MinTIC. V9.0.0 corresponde a Python/Docker 0.9.0.
+Se ampliaron los README equivalentes en inglés y español, se agregó un catálogo basado en evidencia de 56 tags, glosario bilingüe y lista de cobertura. Versión del paquete Python/Docker 0.9.1; la etiqueta sigue la lista explícita del roadmap.
 
-## V8.19.0 — Dashboard diagnostics comparison
+## Complete Git tag catalog (evidence-based)
 
-Adds a bounded Streamlit workflow to compare two local JSON/CSV reports, inspect filtered differences, and download JSON/CSV/Markdown. Uploaded content is not persisted or sent to external services. Product V8.19.0 maps to Python/Docker 0.8.19.
+This catalog covers every Git tag present at the V9.0.0 baseline. Commit subjects come directly from Git metadata. Release dates and links appear only when a matching GitHub Release exists. For tags without a release record, the commit subject is the only supported summary and the release history is marked incomplete. Missing numbers are gaps, not inferred releases.
 
-## V8.19.0 — Comparación de diagnósticos en el dashboard
+| Tag | Commit | Commit date | Change evidence | GitHub Release |
+| --- | --- | --- | --- | --- |
+| `v3.0.0` | `180471113ff4` | 2026-09-30 | feat: release V3 intelligent WiFi demand platform | No release record; tag/commit evidence only (incomplete). |
+| `v3.1.0` | `504af22dfca5` | 2026-10-01 | feat: improve assistant conversational responses | No release record; tag/commit evidence only (incomplete). |
+| `v3.2.0` | `1a6a52270351` | 2026-10-02 | feat: release V3.2 context-aware assistant queries | No release record; tag/commit evidence only (incomplete). |
+| `v3.3.0` | `138fea6d7ea4` | 2026-10-03 | feat: release V3.3 dashboard-aware assistant | No release record; tag/commit evidence only (incomplete). |
+| `v3.4.0` | `a2d9c019bf44` | 2026-10-05 | feat: release V3.4 historical demand intelligence | No release record; tag/commit evidence only (incomplete). |
+| `v3.5.0` | `0d337aaa7b5d` | 2026-10-06 | docs: release V3.5 security hardening | No release record; tag/commit evidence only (incomplete). |
+| `v3.6.0` | `42b5d50813ac` | 2026-10-07 | docs: release V3.6 performance optimization | No release record; tag/commit evidence only (incomplete). |
+| `v3.7.0` | `b76797ca32ad` | 2026-10-08 | docs: release V3.7 observability and prediction traceability | No release record; tag/commit evidence only (incomplete). |
+| `v3.8.0` | `e935b339540c` | 2026-10-09 | docs: release V3.8 deployment readiness | No release record; tag/commit evidence only (incomplete). |
+| `v3.9.0` | `16128ff72025` | 2026-10-12 | docs: document V3.9 stabilization and limitations | No release record; tag/commit evidence only (incomplete). |
+| `v4.1.0` | `edc10f03b898` | 2026-10-17 | docs: record V4.1 candidate validation status | No release record; tag/commit evidence only (incomplete). |
+| `v5.1.0` | `789478211d3b` | 2026-10-22 | docs: record V5.1 release validation | [2026-10-22](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v5.1.0) |
+| `v5.2.0` | `64c4d9369dbe` | 2026-10-23 | docs: record V5.2.0 verification evidence | [2026-10-23](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v5.2.0) |
+| `v5.3.0` | `20fb2c6e140c` | 2026-10-24 | docs: record V5.3 verification results | [2026-10-24](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v5.3.0) |
+| `v6.0.0` | `39c10c450d20` | 2026-10-25 | docs: prepare V6.0.0 release candidate | [2026-10-25](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v6.0.0) |
+| `v6.1.0` | `29b0814e370a` | 2026-10-26 | docs: record V6.1.0 validation results | [2026-10-26](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v6.1.0) |
+| `v6.2.0` | `4e218cba38e8` | 2026-10-27 | docs: record V6.2.0 candidate validation | [2026-10-27](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v6.2.0) |
+| `v6.3.0` | `e6250f81b0bb` | 2026-10-28 | docs: prepare V6.3.0 release | [2026-10-28](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v6.3.0) |
+| `v6.4.0` | `8841996993ae` | 2026-10-29 | docs: prepare V6.4.0 release | [2026-10-29](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v6.4.0) |
+| `v6.5.0` | `4b7a243b0052` | 2026-10-30 | feat: explain model performance metrics | [2026-10-30](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v6.5.0) |
+| `v6.6.0` | `2c99a8cb8d9b` | 2026-10-31 | feat: add visual experiment comparison | [2026-10-31](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v6.6.0) |
+| `v6.7.0` | `b4942e6b6fec` | 2026-11-01 | feat: add experiment comparison reports | [2026-11-01](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v6.7.0) |
+| `v6.8.0` | `6bdc439fd6d8` | 2026-11-02 | feat: add experiment history filters | [2026-11-02](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v6.8.0) |
+| `v6.9.0` | `9cdc434a45ef` | 2026-11-03 | feat: add experiment detail provenance view | [2026-11-03](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v6.9.0) |
+| `v6.10.0` | `23ddc0649200` | 2026-11-04 | feat: add experiment history analytics | [2026-11-04](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v6.10.0) |
+| `v7.0.0` | `33c76266d080` | 2026-11-05 | feat: answer official connectivity questions from cached data | [2026-11-05](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v7.0.0) |
+| `v7.1.0` | `0ff5e340c300` | 2026-11-06 | feat: export official connectivity analytics | [2026-11-06](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v7.1.0) |
+| `v7.2.0` | `785fa9d01fd4` | 2026-11-07 | feat: track official connectivity refresh history | [2026-11-07](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v7.2.0) |
+| `v7.3.0` | `aa4fb65eb707` | 2026-11-08 | feat: compare official connectivity periods | [2026-11-08](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v7.3.0) |
+| `v7.4.0` | `46cfed52a54d` | 2026-11-09 | feat: add official connectivity quality report | [2026-11-09](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v7.4.0) |
+| `v7.5.0` | `e85b2471afe6` | 2026-11-10 | feat: add provider concentration analysis | [2026-11-10](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v7.5.0) |
+| `v7.6.0` | `2749659ff79b` | 2026-11-11 | chore: bump V7.6.0 package and image versions | [2026-11-11](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v7.6.0) |
+| `v7.7.0` | `e57c7d321f33` | 2026-11-12 | docs: prepare V7.7.0 release | [2026-11-12](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v7.7.0) |
+| `v7.8.0` | `ab95a82cdf4b` | 2026-11-13 | docs: prepare V7.8.0 release | [2026-11-13](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v7.8.0) |
+| `v7.9.0` | `35139bd10d5c` | 2026-11-14 | docs: prepare V7.9.0 release | [2026-11-14](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v7.9.0) |
+| `v8.0.0` | `9de3becaca53` | 2026-11-15 | docs: prepare V8.0.0 release | [2026-11-15](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.0.0) |
+| `v8.1.0` | `579d14da34cf` | 2026-11-16 | docs: prepare V8.1.0 release | [2026-11-16](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.1.0) |
+| `v8.2.0` | `ec2a1e830888` | 2026-11-17 | docs: prepare V8.2.0 release | [2026-11-17](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.2.0) |
+| `v8.3.0` | `1f543cd82cd2` | 2026-11-18 | docs: prepare V8.3.0 release | [2026-11-18](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.3.0) |
+| `v8.4.0` | `9c970076c094` | 2026-11-19 | docs: prepare V8.4.0 policy registry release | [2026-11-19](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.4.0) |
+| `v8.5.0` | `8aa5b88c1979` | 2026-11-20 | docs: prepare V8.5.0 policy run history release | [2026-11-20](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.5.0) |
+| `v8.6.0` | `54123f8344b4` | 2026-11-21 | docs: prepare V8.6.0 release | [2026-11-21](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.6.0) |
+| `v8.7.0` | `a81573d2265f` | 2026-11-22 | docs: prepare V8.7.0 release | [2026-11-22](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.7.0) |
+| `v8.8.0` | `68d05d87833b` | 2026-11-23 | docs: prepare V8.8.0 release | [2026-11-23](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.8.0) |
+| `v8.9.0` | `99db75138c6e` | 2026-11-24 | chore: bump Python and Docker to 0.8.9 | [2026-11-24](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.9.0) |
+| `v8.10.0` | `ad7429980afb` | 2026-11-25 | chore: bump version to 0.8.10 | [2026-11-25](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.10.0) |
+| `v8.11.0` | `8da78e89ee79` | 2026-11-26 | chore: bump version to 0.8.11 | [2026-11-26](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.11.0) |
+| `v8.12.0` | `a1f066efb48e` | 2026-11-27 | chore: bump version to 0.8.12 | [2026-11-27](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.12.0) |
+| `v8.13.0` | `d23b2411cfbf` | 2026-11-28 | chore: bump version to 0.8.13 | [2026-11-28](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.13.0) |
+| `v8.14.0` | `8022d1adae44` | 2026-11-29 | chore: bump version to 0.8.14 | [2026-11-29](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.14.0) |
+| `v8.15.0` | `348e524675ba` | 2026-11-30 | chore: bump version to 0.8.15 | [2026-11-30](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.15.0) |
+| `v8.16.0` | `5065308af845` | 2026-12-01 | chore: bump version to 0.8.16 | [2026-12-01](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.16.0) |
+| `v8.17.0` | `dab0e1dbfd22` | 2026-12-02 | chore: bump version to 0.8.17 | [2026-12-02](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.17.0) |
+| `v8.18.0` | `cf109ca5ea5f` | 2026-12-02 | chore: bump version to 0.8.18 | [2026-12-02](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.18.0) |
+| `v8.19.0` | `e8c32e9ab20c` | 2026-12-02 | chore: bump version to 0.8.19 | [2026-12-02](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.19.0) |
+| `v9.0.0` | `465f583c8d5a` | 2026-12-02 | chore: bump version to 0.9.0 | [2026-12-02](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v9.0.0) |
 
-Agrega un flujo Streamlit acotado para comparar informes JSON/CSV locales, filtrar diferencias y descargar JSON/CSV/Markdown. El contenido no se persiste ni se envía a servicios externos. V8.19.0 corresponde a Python/Docker 0.8.19.
+### Evidence-based milestones
 
-## V8.18.0 — Multi-format comparison reports
+- **V3 foundation:** assistant, dashboard awareness, historical analysis, security, observability, and deployment improvements appear in annotated tag subjects.
+- **Tag gaps:** V4.0, V4.2–V4.4, and V5.0 are absent from the repository tag set; existing narrative notes are not substitutes for tags.
+- **V5–V6:** stabilization, deployment evidence, experiment analysis, geospatial scenarios, robustness, and temporal evaluation are documented in tag subjects/releases.
+- **V7:** official MinTIC descriptive data and connectivity analytics, operational diagnostics, and model-run capabilities are reflected in tags.
+- **V8:** synthetic drift, persisted ML experiments and policies, audit evidence, offline verification, and snapshot comparison evolved as separate tagged steps.
+- **V9:** Overview navigation connects existing workflows while preserving data separation.
 
-Adds CSV and Markdown output options for offline diagnostics comparisons while preserving JSON as default. Product V8.18.0 maps to Python/Docker 0.8.18.
-
-## V8.18.0 — Informes de comparación en varios formatos
-
-Agrega opciones CSV y Markdown para comparaciones offline y conserva JSON como predeterminado. V8.18.0 corresponde a Python/Docker 0.8.18.
-
-## V8.17.0 — Diagnostics comparison reliability
-
-Adds structured incompatibility reasons and safer input errors to offline snapshot diagnostics report comparison. Product V8.17.0 maps to Python/Docker 0.8.17.
-
-## V8.17.0 — Confiabilidad de comparación de diagnósticos
-
-Agrega motivos estructurados de incompatibilidad y errores de entrada más seguros a la comparación offline de diagnósticos. V8.17.0 corresponde a Python/Docker 0.8.17.
-## V8.16.0 — Offline snapshot diagnostics report comparison
-
-Adds offline, read-only comparison for exported diagnostics JSON/CSV with compatibility checks and deterministic scalar differences. Product V8.16.0 maps to Python/Docker 0.8.16.
-
-## V8.16.0 — Comparación offline de informes de diagnóstico de snapshots
-
-Agrega comparación offline y de solo lectura para diagnósticos JSON/CSV exportados, con validación de compatibilidad y diferencias escalares deterministas. V8.16.0 corresponde a Python/Docker 0.8.16.
-
-## V8.15.0 — Snapshot diagnostics report export
-
-Adds optional deterministic JSON/CSV output for snapshot diagnostics. Output files are created exclusively; no database changes are made. Product V8.15.0 maps to Python/Docker 0.8.15.
-
-## V8.15.0 — Exportación del informe de diagnóstico de snapshots
-
-Agrega salida JSON/CSV determinista opcional para diagnósticos. Los archivos se crean en modo exclusivo; no hay cambios a la base. V8.15.0 corresponde a Python/Docker 0.8.15.
-
-## V8.14.0 — Verification snapshot storage diagnostics
-
-Adds a read-only CLI diagnostic for snapshot storage, validation states, schema versions, timestamps, and an optional age preview. No storage writes or cleanup are performed. Product V8.14.0 maps to Python/Docker 0.8.14.
-
-## V8.14.0 — Diagnósticos del almacenamiento de snapshots de verificación
-
-Agrega diagnósticos CLI de solo lectura para el almacén de snapshots, estados, versiones de esquema, fechas y vista previa opcional de antigüedad. No escribe ni limpia datos. V8.14.0 corresponde a Python/Docker 0.8.14.
-
-## V8.14.0 — Verification snapshot storage diagnostics
-
-Adds a read-only CLI diagnostic for snapshot storage, validation states, schema versions, timestamps, and an optional age preview. No storage writes or cleanup are performed. Product V8.14.0 maps to Python/Docker 0.8.14.
-
-## V8.14.0 — Diagnósticos del almacenamiento de snapshots de verificación
-
-Agrega diagnósticos CLI de solo lectura para el almacén de snapshots, estados, versiones de esquema, fechas y vista previa opcional de antigüedad. No escribe ni limpia datos. V8.14.0 corresponde a Python/Docker 0.8.14.
-
-## V8.13.0 — Persisted verification history summary snapshots
-
-Adds optional immutable aggregate snapshots to the existing SQLite store. Listing/detail reads validate canonical SHA-256 digests; comparisons require identical normalized filter scope. Digests provide local consistency checks only. Product V8.13.0 maps to Python/Docker 0.8.13.
-
-## V8.13.0 — Snapshots persistidos del resumen del historial de verificaciones
-
-Agrega snapshots agregados e inmutables opcionales al SQLite existente. Las consultas validan digests SHA-256 canónicos; la comparación requiere filtros normalizados idénticos. Los digests solo comprueban consistencia local. V8.13.0 corresponde a Python/Docker 0.8.13.
 
 # Release history and V4.0 readiness
 
