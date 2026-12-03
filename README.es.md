@@ -1,10 +1,18 @@
-# WiFi Tunja Smart Predictor — V9.0.0
+# WiFi Tunja Smart Predictor — V9.1.0
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://www.python.org/) [![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E)](https://scikit-learn.org/) [![FastAPI](https://img.shields.io/badge/FastAPI-API-009688)](https://fastapi.tiangolo.com/) [![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B)](https://streamlit.io/) [![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC)](https://pytest.org/) [![Licencia MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Leer en [English](README.md)
 
-**Versión actual:** Producto V9.0.0; paquete Python e imagen Docker `0.9.0`. Consulte la [propuesta de arquitectura V9](docs/v9-architecture-proposal.md). Consulte la [guía de arquitectura](docs/architecture.md), la [referencia API](docs/api.es.md), la [guía de auditoría de evaluaciones](docs/evaluation-audit-trail.es.md), la [guía de exportación y verificación offline](docs/evaluation-audit-export.es.md), la [guía de monitoreo de deriva sintética](docs/synthetic-drift-monitoring.es.md), la [guía de orquestación de experimentos](docs/experiment-orchestration.es.md), la [guía de comparación avanzada](docs/experiment-comparison.es.md), la [guía de gates de evaluación](docs/experiment-evaluation-gates.es.md), la [guía del registro reutilizable de políticas](docs/evaluation-policy-registry.es.md), la [guía de inventario de artefactos ML](docs/model-artifact-inventory.md), la [guía de comparación de ejecuciones ML](docs/model-run-comparison.es.md) y el [historial de versiones](docs/release-history.md).
+### Mapa de documentación
+
+- [Propósito y funcionalidades](#1-descripción-del-proyecto) · [Arquitectura](docs/architecture.md) · [API](docs/api.es.md)
+- [Metodología ML sintética](docs/methodology.md) · [Diccionario de datos](docs/data_dictionary.md) · [Limitaciones](docs/limitations.md)
+- [Instalación y Docker](#inicio-rápido-con-docker) · [Solución de problemas](#40-solución-de-problemas-y-soporte)
+- [Catálogo de versiones](docs/release-history.md) · [Glosario](docs/glossary.md) · [Lista de cobertura](docs/documentation-checklist.md)
+- [Hoja de ruta hacia 1.0.0 estable](docs/roadmap-to-1.0.md)
+
+**Versión actual:** Producto V9.1.0; paquete Python e imagen Docker `0.9.1`. Consulte la [propuesta de arquitectura V9](docs/v9-architecture-proposal.md). Consulte la [guía de arquitectura](docs/architecture.md), la [referencia API](docs/api.es.md), la [guía de auditoría de evaluaciones](docs/evaluation-audit-trail.es.md), la [guía de exportación y verificación offline](docs/evaluation-audit-export.es.md), la [guía de monitoreo de deriva sintética](docs/synthetic-drift-monitoring.es.md), la [guía de orquestación de experimentos](docs/experiment-orchestration.es.md), la [guía de comparación avanzada](docs/experiment-comparison.es.md), la [guía de gates de evaluación](docs/experiment-evaluation-gates.es.md), la [guía del registro reutilizable de políticas](docs/evaluation-policy-registry.es.md), la [guía de inventario de artefactos ML](docs/model-artifact-inventory.md), la [guía de comparación de ejecuciones ML](docs/model-run-comparison.es.md) y el [historial de versiones](docs/release-history.md).
 
 WiFi Tunja Smart Predictor combina su demostración sintética de clasificación horaria y estimación de conexiones con análisis descriptivos de un conjunto oficial MinTIC opcional. V7.5.0 resume la concentración de proveedores a partir de suscripciones fijas municipales informadas; no describe tráfico WiFi ni desempeño del servicio. V7.6.0 agrega diagnósticos de arquitectura sanitizados; V7.7.0 agrega contadores operativos privados; V7.8.0 inventaría artefactos ML sintéticos; V7.9.0 compara evaluaciones guardadas; V8.0.0 monitorea cambios de distribución entre particiones cronológicas sintéticas.
 
@@ -210,3 +218,94 @@ Fuentes verificadas con resolución por barrio, despliegue y monitoreo requieren
 ## 24. Autor
 
 Creado por [OAlexProgramerO](https://github.com/OAlexProgramerO). [Repositorio](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor).
+
+## 25. Resumen ejecutivo
+
+Este repositorio es una demostración local de software y aprendizaje automático para portafolio. Combina escenarios horarios de demanda sintética y evaluación de modelos con una vista opcional y separada de registros oficiales municipales de suscripciones fijas a internet. Sirve para explorar flujos de software, diseño de evaluación y procedencia de datos; sus métricas sintéticas no estiman el rendimiento del WiFi público en Tunja.
+
+## 26. Motivación y planteamiento
+
+La planificación de WiFi público incluye preguntas de tiempo, lugar, capacidad y conectividad, pero este repositorio no dispone de telemetría pública WiFi. Por eso ofrece un entorno sintético controlado para mostrar cómo construir y auditar un flujo predictivo. Por separado, facilita la inspección de registros municipales MinTIC sin presentarlos como mediciones de uso WiFi. Esta separación es esencial para interpretar el proyecto correctamente.
+
+## 27. Audiencia y casos de uso
+
+El proyecto está dirigido a revisores de software, estudiantes, profesionales de datos/ML y desarrolladores que evalúan un portafolio técnico. Puede usarse para explorar un ejemplo integral de API/dashboard, comparar ejecuciones cronológicas, revisar controles de validación y procedencia, o consultar registros descriptivos de conectividad. No se debe usar para planificar redes reales ni tomar decisiones sobre servicios públicos.
+
+## 28. Objetivos, alcance y exclusiones
+
+Los objetivos son ofrecer ejemplos reproducibles, evidencia comprensible y límites de datos claros. El sistema genera observaciones sintéticas, entrena modelos demostrativos, atiende escenarios y guarda metadatos de experimentos/auditoría. No ingiere telemetría pública WiFi, ubica puntos de acceso reales, predice demanda real de suscriptores, garantiza disponibilidad ni certifica modelos para despliegue.
+
+## 29. Catálogo de funcionalidades del dashboard
+
+- **Overview:** alcance del producto, disponibilidad de modelos y navegación entre flujos.
+- **Live Scenario / Scenario Prediction:** envía una solicitud ilustrativa a la API principal y muestra clase, estimación de conexiones y factores explicativos.
+- **Demand Explorer, Geospatial Intelligence y Network Analysis:** exploran historia generada, ubicaciones simuladas y métricas de red simuladas.
+- **Scenario Workbench:** compara escenarios sintéticos y resultados de asignación de capacidad.
+- **Model Performance:** diagnósticos de clasificación/regresión, evaluación cronológica y deriva sintética.
+- **Experiment History y Experiment Orchestration:** consultan experimentos guardados y ejecutan candidatos ML sintéticos permitidos.
+- **Real Connectivity Intelligence:** muestra registros oficiales municipales separados del ML.
+- **AI Assistant:** responde de forma determinista a intenciones y consultas compatibles.
+- **About:** diagnósticos de arquitectura, operación, artefactos y auditoría cuando están disponibles.
+
+La aplicación está en `app/dashboard.py`; las operaciones mediadas por API usan `src/wifi_tunja_smart_predictor/api_client.py`. Algunas vistas requieren datos de ejecución generados o APIs locales activas.
+
+## 30. Predicción de escenarios y significado de objetivos
+
+Las solicitudes describen tiempo y categorías de ubicación sintéticas. El clasificador estima el objetivo sintético `demand_level`; el regresor estima `connections_next_hour`. Son resultados demostrativos basados en artefactos ajustados y supuestos del generador. No son conteos de usuarios conectados, mediciones de tráfico ni pronósticos calibrados de servicio. Consulte [predicción de escenarios](scenario_prediction.md) y [la guía API](api.es.md).
+
+## 31. Asistente determinista
+
+El asistente usa una estructura determinista de intenciones/proveedores, no un modelo de lenguaje alojado. Saludos, identidad/capacidades, resúmenes históricos y preguntas de escenarios se dirigen a herramientas permitidas y contexto acotado. Las consultas incompatibles deben recibir una limitación o una solicitud de aclaración, no un resultado inventado. Consulte [comportamiento y ejemplos del asistente](assistant.md).
+
+## 32. Registros oficiales de conectividad
+
+La integración opcional MinTIC obtiene registros municipales de suscripciones/accesos fijos, valida la estructura de origen y usa una copia local cuando está disponible. El dashboard puede mostrar periodos, resúmenes de proveedores/tecnologías, estado de actualización, calidad, exportaciones y comparaciones cuando los datos lo permiten. Suscripciones y concentración de proveedores no miden tráfico WiFi, cobertura, calidad, congestión ni saturación. Consulte [conectividad oficial](official-connectivity.es.md).
+
+## 33. Experimentos, políticas y criterios
+
+El orquestador ML ejecuta un clasificador o regresor permitido sobre datos sintéticos y particiones cronológicas. Los registros guardados incluyen configuración y procedencia. Las comparaciones rechazan contextos incompatibles; los perfiles de política definen criterios de métricas; los gates informan `PASSED`, `FAILED` o `INCONCLUSIVE`. Ninguno reentrena artefactos de producción ni promueve modelos. Consulte [orquestación](experiment-orchestration.es.md), [comparación](experiment-comparison.es.md) y [registro de políticas](evaluation-policy-registry.es.md).
+
+## 34. Deriva, artefactos y trazabilidad
+
+Los informes de deriva comparan distribuciones de características sintéticas y excluyen objetivos e información futura. El inventario revisa archivos de modelos y metadatos esperados sin reentrenar silenciosamente. Los informes de ejecuciones incluyen huellas, versiones, fechas y evidencia de ventanas cuando está disponible. Estos controles mejoran reproducibilidad local, pero no demuestran precisión real ni autenticidad. Consulte [monitoreo de deriva](synthetic-drift-monitoring.es.md), [inventario de artefactos](model-artifact-inventory.md) y [comparación de ejecuciones](model-run-comparison.es.md).
+
+## 35. Evidencia de auditoría y herramientas offline
+
+El historial de evaluaciones de políticas y los registros de auditoría se guardan localmente en SQLite. Manifiestos de exportación y comandos del historial permiten verificaciones offline de consistencia y resúmenes de metadatos. Los diagnósticos de snapshots y su comparación pueden inspeccionar evidencia JSON/CSV sin consultar la base de la aplicación. Los digests SHA-256 detectan inconsistencias locales bajo la serialización documentada; no impiden que una persona con privilegios cambie registros y digests. Consulte [auditoría](evaluation-audit-trail.es.md) y [exportaciones](evaluation-audit-export.es.md).
+
+## 36. Ciclo de datos y reproducibilidad
+
+El flujo local genera CSV sintético, prepara características, entrena artefactos de clasificación/regresión y evalúa resultados. En Docker, `runtime-init` realiza la inicialización inicial en volúmenes con nombre; los scripts locales sirven para desarrollo. La reproducción depende de la revisión de código, bytes del dataset, configuración, dependencias y semilla aleatoria, no solo del nombre del modelo. Consulte [metodología](methodology.md) y [diccionario de datos](data_dictionary.md).
+
+## 37. Configuración, entorno y dependencias
+
+Los metadatos en `pyproject.toml` definen dependencias y versión mínima de Python. Las rutas y valores predeterminados están en `src/wifi_tunja_smart_predictor/config.py`; la configuración carga valores opcionales del entorno. No incluya `.env` ni secretos de Streamlit en Git. Docker usa servicios y volúmenes declarados en Compose. Consulte [despliegue](deployment.md) y [notas de Docker para desarrollo](docker-for-developers.md).
+
+## 38. Persistencia, retención y copias de seguridad
+
+Los volúmenes con nombre de Compose conservan datasets, modelos e informes generados tras un `docker compose down` normal. El almacén SQLite de experimentos y la copia oficial tienen responsabilidades y ubicaciones separadas. Antes de eliminar o respaldar volúmenes, detenga los servicios e identifique los datos necesarios. `docker compose down -v` elimina los volúmenes generados por este proyecto y fuerza una nueva inicialización sintética.
+
+## 39. Privacidad y estado de seguridad
+
+Entre las medidas implementadas están validación de esquemas de solicitud, acceso permitido a datos del asistente, logs cuidadosos con privacidad, procesamiento local de informes cargados y respuestas de diagnóstico sanitizadas en módulos relevantes. Esto no constituye un programa completo de seguridad de producción: la demostración no incluye autenticación, autorización, terminación TLS, secretos administrados, limitación de tráfico ni pruebas de penetración. Revise [seguridad](security.md) y [limitaciones](limitations.md).
+
+## 40. Solución de problemas y soporte
+
+- Si el dashboard no llega a una API, revise `docker compose ps` y `docker compose logs`; el desarrollo local debe iniciar primero los procesos API necesarios.
+- Si faltan modelos o informes, ejecute la secuencia documentada de generación/preparación/entrenamiento/evaluación o inicialice volúmenes Compose.
+- Si MinTIC no está disponible, consulte el historial de actualización y use una copia validada en caché; nunca la describa como información en vivo.
+- Si la evidencia de auditoría está malformada o no es compatible, consulte los códigos del CLI; no edite evidencia histórica para forzar una validación.
+
+Reporte errores y proponga cambios mediante GitHub Issues. No incluya credenciales, datos de usuarios, exportaciones privadas ni secretos locales.
+
+## 41. Navegación de documentación
+
+Empiece por este README y continúe con [arquitectura](architecture.md), [referencia API](api.es.md), [asistente](assistant.md), [diccionario de datos](data_dictionary.md), [metodología](methodology.md), [despliegue](deployment.md), [seguridad](security.md), [limitaciones](limitations.md) y el [catálogo completo de versiones](release-history.md). El [glosario bilingüe](glossary.md) define términos frecuentes. La cobertura se registra en la [lista de verificación](documentation-checklist.md).
+
+## 42. Contribuciones y reconocimientos
+
+Antes de proponer un cambio, identifique el flujo afectado y preserve la separación entre datos sintéticos y oficiales. Agregue pruebas enfocadas a cambios de comportamiento, actualice resúmenes en ambos idiomas y guías técnicas, y ejecute `pytest -q`, `ruff check .` y `black --check .`. Use commits Convencionales enfocados. El proyecto tiene licencia MIT; consulte [LICENSE](LICENSE) desde la raíz del repositorio. Los datos y modelos generados para este proyecto no son registros oficiales de WiFi en Tunja.
+
+## 43. Glosario
+
+Consulte el [glosario bilingüe del proyecto](glossary.md) para términos como partición cronológica, deriva, procedencia, datos sintéticos, MinTIC y digest de verificación local.

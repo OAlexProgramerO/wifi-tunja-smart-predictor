@@ -1,0 +1,24 @@
+# Documentation coverage checklist / Lista de cobertura documental
+
+This checklist tracks evidence coverage, not a claim that every operational scenario has been independently tested.
+
+| Area | English | Español | Evidence / follow-up |
+| --- | --- | --- | --- |
+| Purpose, audience, scope, limitations | README.md | README.es.md | Current release pages and limitations guide |
+| Feature catalog and user journeys | README.md | README.es.md | Feature modules and dashboard routes |
+| Architecture and data boundaries | docs/architecture.md | Shared architecture guide | Verify diagrams against current code per release |
+| Data schema and ML lifecycle | docs/data_dictionary.md, docs/methodology.md | Linked source guides | Synthetic-only scope retained |
+| API, assistant, and CLI | docs/api.md, docs/assistant.md, scripts | docs/api.es.md and assistant examples | Check commands against parser/help |
+| Deployment and operations | docs/deployment.md, docs/docker-for-developers.md | README quick-start | Docker engine checks are machine-dependent |
+| Security and privacy | docs/security.md, docs/limitations.md | Linked Spanish overview | Distinguish implemented controls from recommendations |
+| Version history | docs/release-history.md | Same bilingual catalog | 56 tags; 45 release entries at V9.0.0 baseline |
+
+## 0.9.1 release acceptance
+
+- [x] README overview expanded with balanced English and Spanish information.
+- [x] Tag inventory generated from repository Git metadata.
+- [x] Published-release links included only when returned by GitHub Releases API.
+- [x] Missing tags and release evidence gaps explicitly identified.
+- [x] Glossary linked from both READMEs.
+- [x] Verify local README links; no missing local targets found.
+- [ ] Shell commands are checked against installed CLI help where applicable.

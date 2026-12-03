@@ -1,4 +1,4 @@
-# WiFi Tunja Smart Predictor — V9.0.0
+# WiFi Tunja Smart Predictor — V9.1.0
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
@@ -9,7 +9,15 @@
 
 Read this in [Español](README.es.md)
 
-**Current version:** Product V9.0.0; Python package and Docker image `0.9.0`. See the [V9 architecture proposal](docs/v9-architecture-proposal.md). See the [architecture guide](docs/architecture.md), [API reference](docs/api.md), [evaluation audit trail guide](docs/evaluation-audit-trail.md), [audit evidence export and offline verification guide](docs/evaluation-audit-export.md), [synthetic drift monitoring guide](docs/synthetic-drift-monitoring.md), [experiment orchestration guide](docs/experiment-orchestration.md), [advanced experiment comparison guide](docs/experiment-comparison.md), [automated evaluation gates guide](docs/experiment-evaluation-gates.md), [reusable evaluation policy guide](docs/evaluation-policy-registry.md), [ML artifact inventory guide](docs/model-artifact-inventory.md), [model run comparison guide](docs/model-run-comparison.md), and [release history](docs/release-history.md).
+### Documentation map
+
+- [Project purpose and features](#1-project-overview) · [Architecture](docs/architecture.md) · [API](docs/api.md)
+- [Synthetic ML methodology](docs/methodology.md) · [Data dictionary](docs/data_dictionary.md) · [Limitations](docs/limitations.md)
+- [Installation and Docker](#docker-quick-start) · [Troubleshooting](#40-troubleshooting-and-support)
+- [Release catalog](docs/release-history.md) · [Glossary](docs/glossary.md) · [Coverage checklist](docs/documentation-checklist.md)
+- [Roadmap to stable 1.0.0](docs/roadmap-to-1.0.md)
+
+**Current version:** Product V9.1.0; Python package and Docker image `0.9.1`. See the [V9 architecture proposal](docs/v9-architecture-proposal.md). See the [architecture guide](docs/architecture.md), [API reference](docs/api.md), [evaluation audit trail guide](docs/evaluation-audit-trail.md), [audit evidence export and offline verification guide](docs/evaluation-audit-export.md), [synthetic drift monitoring guide](docs/synthetic-drift-monitoring.md), [experiment orchestration guide](docs/experiment-orchestration.md), [advanced experiment comparison guide](docs/experiment-comparison.md), [automated evaluation gates guide](docs/experiment-evaluation-gates.md), [reusable evaluation policy guide](docs/evaluation-policy-registry.md), [ML artifact inventory guide](docs/model-artifact-inventory.md), [model run comparison guide](docs/model-run-comparison.md), and [release history](docs/release-history.md).
 
 WiFi Tunja Smart Predictor combines its synthetic-data demonstration with descriptive analytics from an optional official MinTIC fixed-internet dataset. V7.5.0 summarizes provider concentration from reported municipal fixed-internet subscriptions; it does not characterize WiFi traffic or service performance. V7.6.0 adds sanitized architecture diagnostics; V7.7.0 adds privacy-safe operational counters; V7.8.0 inventories persisted synthetic model artifacts; V7.9.0 compares saved candidate evaluations; V8.0.0 monitors feature distribution shifts between synthetic chronological partitions.
 
@@ -252,3 +260,94 @@ Potential next steps include verified neighborhood-level connectivity sources, p
 ## 24. Author
 
 Created by [OAlexProgramerO](https://github.com/OAlexProgramerO). Repository: [wifi-tunja-smart-predictor](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor).
+
+## 25. Executive summary
+
+This repository is a local-first software and ML portfolio demonstration. It combines synthetic hourly demand scenarios and model evaluation with a separate optional view of official municipal fixed-internet subscription records. The main product is useful for exploring software workflows, evaluation design, and data provenance; its synthetic metrics do not estimate public WiFi performance in Tunja.
+
+## 26. Motivation and problem framing
+
+Public WiFi planning involves time, place, capacity, and connectivity questions, but this repository does not have public WiFi telemetry. It therefore provides a controlled synthetic environment to demonstrate how a prediction workflow might be built and audited. Separately, it makes municipal MinTIC subscription records easier to inspect without treating them as WiFi usage measurements. This separation is central to the project's honest interpretation.
+
+## 27. Intended audience and use cases
+
+The project is intended for software reviewers, students, data/ML practitioners, and developers evaluating a portfolio implementation. Use it to inspect a synthetic end-to-end API/dashboard, compare chronological model runs, explore validation and provenance controls, or review descriptive connectivity records. Do not use the outputs for actual network planning or public-service decisions.
+
+## 28. Objectives, scope, and non-goals
+
+The objectives are reproducible examples, understandable evidence, and clear data boundaries. The system generates synthetic observations, trains demonstration models, serves scenario requests, and records experiment/audit metadata. It does not ingest public WiFi telemetry, locate real access points, predict real subscriber demand, guarantee availability, or certify models for deployment.
+
+## 29. Dashboard feature catalog
+
+- **Overview:** product scope, model availability, and workflow navigation.
+- **Live Scenario / Scenario Prediction:** submits an illustrative request to the main API and displays class, connection estimate, and explanatory factors.
+- **Demand Explorer, Geospatial Intelligence, and Network Analysis:** inspect generated history, simulated locations, and simulated network metrics.
+- **Scenario Workbench:** compare synthetic scenarios and capacity allocation outputs.
+- **Model Performance:** classification/regression diagnostics, chronological evaluation, and synthetic drift.
+- **Experiment History and Experiment Orchestration:** browse saved scenario experiments and run allowlisted synthetic ML candidates.
+- **Real Connectivity Intelligence:** inspect official municipal fixed-internet records separately from ML.
+- **AI Assistant:** deterministic answers for supported project/data intents.
+- **About:** architecture, operational, artifact, and audit diagnostics where available.
+
+The app is `app/dashboard.py`; API-mediated operations use `src/wifi_tunja_smart_predictor/api_client.py`. Some views require generated runtime data or running local APIs.
+
+## 30. Scenario prediction and target meaning
+
+Scenario requests describe synthetic time and location categories. The classifier estimates the synthetic `demand_level`; the regressor estimates `connections_next_hour`. These outputs are demonstrations from fitted artifacts and generator assumptions. They are not connected-user counts, traffic measurements, or calibrated service-level forecasts. The API schemas and scenario service are documented in [scenario prediction](scenario_prediction.md) and [the API guide](api.md).
+
+## 31. Deterministic assistant
+
+The assistant uses a deterministic intent/provider structure rather than a hosted language model. Supported greetings, identity/capability questions, historical summaries, and scenario questions map to allowlisted tools and bounded context. Unsupported questions should receive a limitation or clarification response rather than an invented data result. See [assistant behavior and examples](assistant.md).
+
+## 32. Official connectivity records
+
+The optional MinTIC integration retrieves municipality-level fixed-internet subscription/access records, validates the source shape, and uses a local snapshot when available. The dashboard can show reporting periods, provider/technology summaries, source refresh status, quality diagnostics, exports, and period comparisons where source data supports them. Subscription counts and provider concentration do not measure WiFi traffic, coverage, quality, congestion, or saturation. See [official connectivity](official-connectivity.md).
+
+## 33. Experiments, policies, and gates
+
+The ML experiment orchestrator runs an allowlisted classifier or regressor against synthetic data using chronological partitions. Saved records carry configuration and provenance. Comparison rejects incompatible data/evaluation contexts; policy profiles define metric criteria; gates can report `PASSED`, `FAILED`, or `INCONCLUSIVE`. None of these workflows retrains production artifacts or promotes a model. See [orchestration](experiment-orchestration.md), [comparison](experiment-comparison.md), and [policy registry](evaluation-policy-registry.md).
+
+## 34. Drift, artifacts, and result traceability
+
+Drift reports compare synthetic feature distributions and exclude targets/future information. Artifact inventory checks expected model files and metadata without silent retraining. Model-run reports carry fingerprints, versions, timestamps, and evaluation-window evidence where available. These controls improve local reproducibility; they do not demonstrate real-world accuracy or authenticity. See [drift monitoring](synthetic-drift-monitoring.md), [artifact inventory](model-artifact-inventory.md), and [model-run comparison](model-run-comparison.md).
+
+## 35. Audit evidence and offline tools
+
+Policy evaluation history and audit records are stored locally in SQLite. Export manifests and verification-history commands support offline consistency checks and metadata summaries. Snapshot diagnostics and report comparison can inspect JSON/CSV evidence without using the application database. SHA-256 digests detect local inconsistencies under documented serialization; they do not prevent a privileged operator from rewriting records and digests. See [audit trail](evaluation-audit-trail.md) and [audit exports](evaluation-audit-export.md).
+
+## 36. Data lifecycle and reproducibility
+
+The local workflow generates raw synthetic CSV data, prepares features, trains classifier/regressor artifacts, and evaluates them. Docker `runtime-init` performs first-run initialization into named volumes; local scripts are available for development. Reproduction depends on source revision, dataset bytes, configuration, dependencies, and random seed—not merely on a model name. See [methodology](methodology.md) and [data dictionary](data_dictionary.md).
+
+## 37. Configuration, environment, and dependencies
+
+The package metadata in `pyproject.toml` defines Python dependencies and the supported minimum Python version. Runtime paths and application defaults are in `src/wifi_tunja_smart_predictor/config.py`; optional environment values are loaded by the application configuration. Never commit `.env` or Streamlit secrets. Docker uses Compose-defined service configuration and volumes. See [deployment](deployment.md) and [Docker development notes](docker-for-developers.md).
+
+## 38. Persistence, retention, and backup
+
+Compose named volumes retain generated datasets, models, and reports between normal `docker compose down` and restart. The SQLite experiment store and official-data snapshot have separate responsibilities and locations. Before deleting or backing up local volumes, stop services and identify which project data is needed. `docker compose down -v` removes this project's named volumes and causes synthetic initialization to run again; it does not preserve generated state.
+
+## 39. Privacy and security status
+
+Implemented measures include request-schema validation, allowlisted assistant data access, privacy-aware logs, local processing of uploaded diagnostics, and sanitized diagnostic responses in relevant modules. This is not a full production security program: authentication, authorization, TLS termination, managed secrets, rate limiting, and penetration testing are not supplied by the demo. Review [security](security.md) and [limitations](limitations.md) before deployment.
+
+## 40. Troubleshooting and support
+
+- If the dashboard cannot reach an API, check `docker compose ps` and `docker compose logs`; local development must start the expected API process first.
+- If models or reports are missing, run the documented generator/preparation/training/evaluation sequence or initialize the Compose volumes.
+- If official connectivity is unavailable, inspect refresh history and use a validated cached snapshot; cached data must not be described as live.
+- If audit evidence is malformed or incompatible, inspect the CLI reason codes; do not edit saved historical evidence to make a check pass.
+
+Report bugs and propose changes through the repository's GitHub Issues. Do not include credentials, user data, private exports, or local secrets in an issue.
+
+## 41. Documentation navigation
+
+Start with this README, then use [architecture](architecture.md), [API reference](api.md), [assistant guide](assistant.md), [data dictionary](data_dictionary.md), [methodology](methodology.md), [deployment](deployment.md), [security](security.md), [limitations](limitations.md), and the [complete release catalog](release-history.md). The bilingual [glossary](glossary.md) defines recurring terms. Documentation completeness is tracked in [the coverage checklist](documentation-checklist.md).
+
+## 42. Contributing and acknowledgements
+
+Before proposing a change, identify the affected workflow and preserve the synthetic/official-data boundary. Add focused tests for behavior changes, update both language summaries and technical guides, and run `pytest -q`, `ruff check .`, and `black --check .`. Use focused Conventional Commits. The project is MIT licensed; see [LICENSE](LICENSE) from the repository root. Dataset and model outputs are generated for this project and are not official Tunja WiFi records.
+
+## 43. Glossary
+
+See the [bilingual project glossary](glossary.md) for terms including chronological split, drift, provenance, synthetic data, MinTIC, and local verification digest.
