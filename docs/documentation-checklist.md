@@ -10,7 +10,7 @@ This checklist tracks evidence coverage, not a claim that every operational scen
 | Data schema and ML lifecycle | docs/data_dictionary.md, docs/methodology.md, docs/ml-lifecycle.md | Linked source guides | Synthetic-only scope retained |
 | API, assistant, and CLI | docs/api.md, docs/assistant.md, docs/user-guide.md, scripts | docs/api.es.md, docs/user-guide.es.md and assistant examples | Check commands against parser/help |
 | Deployment and operations | docs/deployment.md, docs/docker-for-developers.md | README quick-start | Docker engine checks are machine-dependent |
-| Security and privacy | docs/security.md, docs/limitations.md | Linked Spanish overview | Distinguish implemented controls from recommendations |
+| Security and privacy | docs/security.md, docs/limitations.md, docs/release-readiness.md | docs/release-readiness.es.md | Distinguish implemented controls from recommendations |
 | Version history | docs/release-history.md | Same bilingual catalog | 56 tags; 45 release entries at V9.0.0 baseline |
 
 ## 0.9.1 release acceptance
@@ -56,6 +56,15 @@ Published as package 0.9.3 / product V9.3.0 at tag `v0.9.3`. `pytest -q`, `ruff 
 ## V9.4.0 verified
 
 Published as package 0.9.4 / product V9.4.0 at tag `v0.9.4`. Full pytest, Ruff, Black, Markdown-link, documented request-schema, CLI-help, and diff checks passed. Docker runtime and native Linux/macOS were not independently exercised in this documentation release. See the [roadmap verification record](roadmap-to-1.0.md).
+
+## V9.5.0 readiness evidence
+
+- [x] API validation/security, privacy-safe logging, upload limits, and export boundaries reviewed against code and tests.
+- [x] Pinned dependency ranges checked; `pip check` passed.
+- [x] `pip-audit` identified CVE-2026-126360 in `opentelemetry-api 1.45.1`; lock and hashes updated to 1.45.2; follow-up audit found no known vulnerabilities.
+- [x] `docker compose config --quiet` passed.
+- [x] Local `pytest -q`, Ruff, and Black passed after the V9.5.0 package bump; exact-commit CI and release verification are tracked separately.
+- [x] Public deployment limitations and synthetic/official data boundaries documented in English and Spanish.
 
 ## V9.2.0 verified
 

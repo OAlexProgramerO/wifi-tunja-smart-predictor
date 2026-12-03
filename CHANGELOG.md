@@ -1,3 +1,11 @@
+## V9.5.0 — Quality, security, and stable-release readiness
+
+Adds English/Spanish release-readiness guides and a gate checklist for the 1.0.0 cycle. The runtime lock updates `opentelemetry-api` from 1.45.1 to 1.45.2 after pip-audit identified CVE-2026-126360; a follow-up audit found no known vulnerabilities in the runtime lock. Docker Compose configuration is locally valid, but this host cannot reach its Docker Engine; container smoke/persistence evidence must come from the exact-commit CI run. No prediction behavior changed. Python/Docker package version: 0.9.5.
+
+## V9.5.0 — Calidad, seguridad y preparación de versión estable
+
+Agrega guías bilingües de preparación y una lista de compuertas para el ciclo 1.0.0. El lock runtime actualiza `opentelemetry-api` de 1.45.1 a 1.45.2 tras detectar pip-audit CVE-2026-126360; la nueva auditoría no encontró vulnerabilidades conocidas en el lock runtime. Compose se valida localmente, pero este equipo no accede al motor Docker; la evidencia de smoke/persistencia debe proceder de CI para el commit exacto. No cambió la predicción. Versión del paquete Python/Docker: 0.9.5.
+
 ## V9.4.0 — User guide, API, and operations
 
 Adds equivalent English/Spanish onboarding guides for existing dashboard sections, assistant examples, API entry points, local and Docker startup, command-line workflows, configuration, persistent storage, safe cleanup, and troubleshooting. Expands the API reference with route groups and request/response examples. No application behavior changed. Python/Docker package version: 0.9.4.

@@ -1,3 +1,11 @@
+## V9.5.0 — Quality, security, and stable-release readiness
+
+Adds a bilingual readiness review and 1.0.0 release gates covering API/privacy controls, upload/export boundaries, pinned dependency evidence, CI, platform limits, and unresolved deployment/scientific scope. Updates the vulnerable locked `opentelemetry-api` package to 1.45.2; pip-audit then reported no known runtime-lock vulnerabilities. Local Compose configuration passed; local Docker runtime is unavailable and exact-commit CI evidence is required. Python/Docker package version: 0.9.5.
+
+## V9.5.0 — Calidad, seguridad y preparación de versión estable
+
+Agrega una revisión bilingüe y compuertas 1.0.0 sobre controles API/privacidad, cargas/exportaciones, dependencias fijadas, CI, límites de plataforma y alcance de despliegue/ciencia aún pendiente. Actualiza a 1.45.2 el paquete vulnerable del lock; pip-audit no encontró vulnerabilidades conocidas después del cambio. Compose pasó localmente; no hay runtime Docker local y se requiere evidencia CI del commit exacto. Versión del paquete Python/Docker: 0.9.5.
+
 ## V9.4.0 — User guide, API, and operations
 
 Adds matched English/Spanish onboarding guides for the implemented dashboard sections, assistant, API, local/Docker usage, CLI evidence verification, configuration, storage, and troubleshooting. The API reference includes current route groups and representative request/response examples. Documentation only; no runtime behavior changed. Python/Docker package version: 0.9.4.

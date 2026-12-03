@@ -1,4 +1,4 @@
-# WiFi Tunja Smart Predictor — V9.4.0
+# WiFi Tunja Smart Predictor — V9.5.0
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://www.python.org/) [![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E)](https://scikit-learn.org/) [![FastAPI](https://img.shields.io/badge/FastAPI-API-009688)](https://fastapi.tiangolo.com/) [![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B)](https://streamlit.io/) [![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC)](https://pytest.org/) [![Licencia MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -10,11 +10,14 @@ Leer en [English](README.md)
 - [Metodología ML sintética](docs/methodology.md) · [Diccionario de datos](docs/data_dictionary.md) · [Limitaciones](docs/limitations.md)
 - [Datos sintéticos y ciclo de vida ML](docs/ml-lifecycle.md)
 - [Guía de usuario](docs/user-guide.es.md) · [Referencia API](docs/api.es.md) · [Despliegue](docs/deployment.md)
+- [Preparación del release V9.5](docs/release-readiness.es.md)
 - [Instalación y Docker](#inicio-rápido-con-docker) · [Solución de problemas](#40-solución-de-problemas-y-soporte)
 - [Catálogo de versiones](docs/release-history.md) · [Glosario](docs/glossary.md) · [Lista de cobertura](docs/documentation-checklist.md)
 - [Hoja de ruta hacia 1.0.0 estable](docs/roadmap-to-1.0.md)
 
-**Versión actual:** Producto V9.4.0; paquete Python e imagen Docker `0.9.4`. Comience con la [guía de usuario](docs/user-guide.es.md); consulte también la [propuesta de arquitectura V9](docs/v9-architecture-proposal.md), la [guía de arquitectura](docs/architecture.md), la [guía de datos sintéticos y ciclo de vida ML](docs/ml-lifecycle.md), la [referencia API](docs/api.es.md), [despliegue](docs/deployment.md), la [guía de auditoría de evaluaciones](docs/evaluation-audit-trail.es.md), la [guía de exportación y verificación offline](docs/evaluation-audit-export.es.md), la [guía de monitoreo de deriva sintética](docs/synthetic-drift-monitoring.es.md), la [guía de orquestación de experimentos](docs/experiment-orchestration.es.md), la [guía de comparación avanzada](docs/experiment-comparison.es.md), la [guía de gates de evaluación](docs/experiment-evaluation-gates.es.md), la [guía del registro reutilizable de políticas](docs/evaluation-policy-registry.es.md), la [guía de inventario de artefactos ML](docs/model-artifact-inventory.md), la [guía de comparación de ejecuciones ML](docs/model-run-comparison.es.md) y el [historial de versiones](docs/release-history.md).
+**Versión actual:** Producto V9.5.0; paquete Python e imagen Docker `0.9.5`. Comience con la [guía de usuario](docs/user-guide.es.md); consulte también la [propuesta de arquitectura V9](docs/v9-architecture-proposal.md), la [guía de arquitectura](docs/architecture.md), la [guía de datos sintéticos y ciclo de vida ML](docs/ml-lifecycle.md), la [referencia API](docs/api.es.md), [despliegue](docs/deployment.md), la [guía de auditoría de evaluaciones](docs/evaluation-audit-trail.es.md), la [guía de exportación y verificación offline](docs/evaluation-audit-export.es.md), la [guía de monitoreo de deriva sintética](docs/synthetic-drift-monitoring.es.md), la [guía de orquestación de experimentos](docs/experiment-orchestration.es.md), la [guía de comparación avanzada](docs/experiment-comparison.es.md), la [guía de gates de evaluación](docs/experiment-evaluation-gates.es.md), la [guía del registro reutilizable de políticas](docs/evaluation-policy-registry.es.md), la [guía de inventario de artefactos ML](docs/model-artifact-inventory.md), la [guía de comparación de ejecuciones ML](docs/model-run-comparison.es.md), la [revisión de preparación](docs/release-readiness.es.md) y el [historial de versiones](docs/release-history.md).
+
+V9.5.0 registra una revisión de preparación basada en el código y corrige el aviso de OpenTelemetry fijado encontrado en el escaneo de dependencias. Enumera las verificaciones requeridas antes de 1.0.0 y distingue el alcance local de portafolio de los requisitos de un despliegue público productivo.
 
 V9.4.0 agrega una guía práctica de secciones existentes del dashboard, inicio local/Docker, ejemplos del asistente, rutas de API, verificación offline de auditorías, configuración, persistencia segura y solución de problemas. Los esquemas completos están en las páginas OpenAPI activas.
 
