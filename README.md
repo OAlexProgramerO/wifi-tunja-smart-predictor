@@ -1,4 +1,4 @@
-# WiFi Tunja Smart Predictor — V9.1.0
+# WiFi Tunja Smart Predictor — V9.2.0
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
@@ -17,7 +17,7 @@ Read this in [Español](README.es.md)
 - [Release catalog](docs/release-history.md) · [Glossary](docs/glossary.md) · [Coverage checklist](docs/documentation-checklist.md)
 - [Roadmap to stable 1.0.0](docs/roadmap-to-1.0.md)
 
-**Current version:** Product V9.1.0; Python package and Docker image `0.9.1`. See the [V9 architecture proposal](docs/v9-architecture-proposal.md). See the [architecture guide](docs/architecture.md), [API reference](docs/api.md), [evaluation audit trail guide](docs/evaluation-audit-trail.md), [audit evidence export and offline verification guide](docs/evaluation-audit-export.md), [synthetic drift monitoring guide](docs/synthetic-drift-monitoring.md), [experiment orchestration guide](docs/experiment-orchestration.md), [advanced experiment comparison guide](docs/experiment-comparison.md), [automated evaluation gates guide](docs/experiment-evaluation-gates.md), [reusable evaluation policy guide](docs/evaluation-policy-registry.md), [ML artifact inventory guide](docs/model-artifact-inventory.md), [model run comparison guide](docs/model-run-comparison.md), and [release history](docs/release-history.md).
+**Current version:** Product V9.2.0; Python package and Docker image `0.9.2`. See the [V9 architecture proposal](docs/v9-architecture-proposal.md). See the [architecture guide](docs/architecture.md), [API reference](docs/api.md), [evaluation audit trail guide](docs/evaluation-audit-trail.md), [audit evidence export and offline verification guide](docs/evaluation-audit-export.md), [synthetic drift monitoring guide](docs/synthetic-drift-monitoring.md), [experiment orchestration guide](docs/experiment-orchestration.md), [advanced experiment comparison guide](docs/experiment-comparison.md), [automated evaluation gates guide](docs/experiment-evaluation-gates.md), [reusable evaluation policy guide](docs/evaluation-policy-registry.md), [ML artifact inventory guide](docs/model-artifact-inventory.md), [model run comparison guide](docs/model-run-comparison.md), and [release history](docs/release-history.md).
 
 WiFi Tunja Smart Predictor combines its synthetic-data demonstration with descriptive analytics from an optional official MinTIC fixed-internet dataset. V7.5.0 summarizes provider concentration from reported municipal fixed-internet subscriptions; it does not characterize WiFi traffic or service performance. V7.6.0 adds sanitized architecture diagnostics; V7.7.0 adds privacy-safe operational counters; V7.8.0 inventories persisted synthetic model artifacts; V7.9.0 compares saved candidate evaluations; V8.0.0 monitors feature distribution shifts between synthetic chronological partitions.
 
@@ -136,7 +136,7 @@ Synthetic CSV → validation / deduplication → temporal split
                     FastAPI API          Streamlit dashboard
 ```
 
-Reusable code lives in `src/wifi_tunja_smart_predictor/`; scripts orchestrate work, and the API and dashboard share the same model inference functions. See [architecture](docs/architecture.md).
+Reusable code lives in `src/wifi_tunja_smart_predictor/`; scripts orchestrate work, and the API and dashboard share model inference functions. The deployment contains a runtime initializer, main API, assistant API, and Streamlit dashboard connected through Compose-managed volumes. The guide documents service permissions, request lifecycles, persistence boundaries, route groups, and error handling. See [architecture](docs/architecture.md) and the [technical glossary](docs/glossary.md).
 
 ## 5. Dataset
 

@@ -1,4 +1,4 @@
-# WiFi Tunja Smart Predictor — V9.1.0
+# WiFi Tunja Smart Predictor — V9.2.0
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://www.python.org/) [![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E)](https://scikit-learn.org/) [![FastAPI](https://img.shields.io/badge/FastAPI-API-009688)](https://fastapi.tiangolo.com/) [![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B)](https://streamlit.io/) [![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC)](https://pytest.org/) [![Licencia MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -12,7 +12,7 @@ Leer en [English](README.md)
 - [Catálogo de versiones](docs/release-history.md) · [Glosario](docs/glossary.md) · [Lista de cobertura](docs/documentation-checklist.md)
 - [Hoja de ruta hacia 1.0.0 estable](docs/roadmap-to-1.0.md)
 
-**Versión actual:** Producto V9.1.0; paquete Python e imagen Docker `0.9.1`. Consulte la [propuesta de arquitectura V9](docs/v9-architecture-proposal.md). Consulte la [guía de arquitectura](docs/architecture.md), la [referencia API](docs/api.es.md), la [guía de auditoría de evaluaciones](docs/evaluation-audit-trail.es.md), la [guía de exportación y verificación offline](docs/evaluation-audit-export.es.md), la [guía de monitoreo de deriva sintética](docs/synthetic-drift-monitoring.es.md), la [guía de orquestación de experimentos](docs/experiment-orchestration.es.md), la [guía de comparación avanzada](docs/experiment-comparison.es.md), la [guía de gates de evaluación](docs/experiment-evaluation-gates.es.md), la [guía del registro reutilizable de políticas](docs/evaluation-policy-registry.es.md), la [guía de inventario de artefactos ML](docs/model-artifact-inventory.md), la [guía de comparación de ejecuciones ML](docs/model-run-comparison.es.md) y el [historial de versiones](docs/release-history.md).
+**Versión actual:** Producto V9.2.0; paquete Python e imagen Docker `0.9.2`. Consulte la [propuesta de arquitectura V9](docs/v9-architecture-proposal.md). Consulte la [guía de arquitectura](docs/architecture.md), la [referencia API](docs/api.es.md), la [guía de auditoría de evaluaciones](docs/evaluation-audit-trail.es.md), la [guía de exportación y verificación offline](docs/evaluation-audit-export.es.md), la [guía de monitoreo de deriva sintética](docs/synthetic-drift-monitoring.es.md), la [guía de orquestación de experimentos](docs/experiment-orchestration.es.md), la [guía de comparación avanzada](docs/experiment-comparison.es.md), la [guía de gates de evaluación](docs/experiment-evaluation-gates.es.md), la [guía del registro reutilizable de políticas](docs/evaluation-policy-registry.es.md), la [guía de inventario de artefactos ML](docs/model-artifact-inventory.md), la [guía de comparación de ejecuciones ML](docs/model-run-comparison.es.md) y el [historial de versiones](docs/release-history.md).
 
 WiFi Tunja Smart Predictor combina su demostración sintética de clasificación horaria y estimación de conexiones con análisis descriptivos de un conjunto oficial MinTIC opcional. V7.5.0 resume la concentración de proveedores a partir de suscripciones fijas municipales informadas; no describe tráfico WiFi ni desempeño del servicio. V7.6.0 agrega diagnósticos de arquitectura sanitizados; V7.7.0 agrega contadores operativos privados; V7.8.0 inventaría artefactos ML sintéticos; V7.9.0 compara evaluaciones guardadas; V8.0.0 monitorea cambios de distribución entre particiones cronológicas sintéticas.
 
@@ -128,7 +128,7 @@ CSV sintético → validación/deduplicación → partición temporal → pipeli
                                                     API FastAPI       Streamlit
 ```
 
-La lógica reutilizable está en `src/wifi_tunja_smart_predictor/`. Consulte [arquitectura](docs/architecture.md).
+La lógica reutilizable está en `src/wifi_tunja_smart_predictor/`; scripts coordinan tareas y API/dashboard reutilizan inferencia. El despliegue incluye inicializador, API principal, API del asistente y dashboard Streamlit conectados por volúmenes Compose. La guía documenta permisos, ciclos, persistencia, grupos de rutas y errores. Consulte [arquitectura](docs/architecture.md) y [glosario técnico](docs/glossary.md).
 
 ## 5. Dataset
 

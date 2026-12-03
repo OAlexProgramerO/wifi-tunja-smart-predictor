@@ -26,3 +26,11 @@ This checklist tracks evidence coverage, not a claim that every operational scen
 ## V9.1.0 completed
 
 Published product V9.1.0 / package 0.9.1 at tag 0.9.1; release: https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.1. See oadmap-to-1.0.md for the verified commit and checks.
+
+## V9.2.0 architecture coverage
+
+- [x] Compose service/volume topology and permissions inspected against compose.yaml.
+- [x] Main and assistant API route groups and security/error middleware checked against source.
+- [x] Request lifecycles for scenarios, assistant, ML experiments, and official refresh documented.
+- [x] Persistence and synthetic/official boundaries described.
+- [x] English and Spanish README architecture summaries updated.
