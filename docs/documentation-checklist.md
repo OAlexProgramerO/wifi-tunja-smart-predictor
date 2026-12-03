@@ -34,3 +34,7 @@ Published product V9.1.0 / package 0.9.1 at tag 0.9.1; release: https://github.
 - [x] Request lifecycles for scenarios, assistant, ML experiments, and official refresh documented.
 - [x] Persistence and synthetic/official boundaries described.
 - [x] English and Spanish README architecture summaries updated.
+
+## V9.2.0 verified
+
+Architecture documentation is published at package 0.9.2 / product V9.2.0, tag 0.9.2. Docker runtime was not independently validated for this documentation-only phase.

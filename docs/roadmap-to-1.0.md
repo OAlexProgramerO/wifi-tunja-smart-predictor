@@ -5,8 +5,8 @@ The requested mapping is V9.1.0/0.9.1, V9.2.0/0.9.2, V9.3.0/0.9.3, V9.4.0/0.9.4,
 | Release | Status | Package / product | Validation and reference |
 | --- | --- | --- | --- |
 | 0.9.1 | Complete and verified | 0.9.1 / V9.1.0 | Commit `f6ece6a471b128768da9efd2942f8ce2ecd835a4`; tag `v0.9.1`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.1); pytest/Ruff/Black passed. |
-| 0.9.2 | Checks passed; publication pending | 0.9.2 / V9.2.0 | Architecture guide, glossary, README updates; pytest/Ruff/Black passed. |
-| 0.9.3 | Pending | 0.9.3 / V9.3.0 | Data, ML, and experimentation documentation. |
+| 0.9.2 | Complete and verified | 0.9.2 / V9.2.0 | Commit `ebd0c6919b4ee90066a8ffb8816ec0f98c5d06af`; tag `v0.9.2`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.2); pytest/Ruff/Black passed. |
+| 0.9.3 | In progress | 0.9.3 / V9.3.0 | Synthetic data schema, feature/target handling, chronology, models, metrics, experiment provenance, drift and audit boundaries. |
 | 0.9.4 | Pending | 0.9.4 / V9.4.0 | User guide, API, installation, and operations. |
 | 0.9.5 | Pending | 0.9.5 / V9.5.0 | Quality, security, compatibility, and release readiness. |
 | 1.0.0 | Pending | 1.0.0 / V10.0.0 | Resolve blockers and verify stable release scope. |
@@ -29,3 +29,9 @@ Each phase is recorded only after validation and publication are verified. Docke
 - Checks: pytest -q, uff check ., lack --check ., and git diff --check passed.
 - Docker runtime was not started during this documentation release; Compose configuration was inspected, not runtime-validated.
 - Publication details pending remote verification.
+
+### 0.9.2 verification record
+
+- Commits: 480811 architecture/lifecycle; 9105e87 README links; 7916418 documentation scope; bd0c69 version.
+- pytest -q, Ruff, Black, README local-link checks, and git diff --check passed. Compose runtime was not executed.
+- Tag 0.9.2 and [GitHub Release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.2) verified.
