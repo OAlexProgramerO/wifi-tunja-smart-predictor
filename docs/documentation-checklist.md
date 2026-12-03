@@ -21,4 +21,8 @@ This checklist tracks evidence coverage, not a claim that every operational scen
 - [x] Missing tags and release evidence gaps explicitly identified.
 - [x] Glossary linked from both READMEs.
 - [x] Verify local README links; no missing local targets found.
-- [ ] Shell commands are checked against installed CLI help where applicable.
+- [x] CLI entry points were checked with the installed `--help` output.
+
+## V9.1.0 completed
+
+Published product V9.1.0 / package 0.9.1 at tag 0.9.1; release: https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.1. See oadmap-to-1.0.md for the verified commit and checks.
