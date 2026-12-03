@@ -53,6 +53,10 @@ Published as package 0.9.3 / product V9.3.0 at tag `v0.9.3`. `pytest -q`, `ruff 
 - [x] Windows PowerShell, local Python, and Compose startup paths are documented with platform limits.
 - [x] Configuration, CLI workflows, persistent storage, safe cleanup, and common troubleshooting steps are linked.
 
+## V9.4.0 verified
+
+Published as package 0.9.4 / product V9.4.0 at tag `v0.9.4`. Full pytest, Ruff, Black, Markdown-link, documented request-schema, CLI-help, and diff checks passed. Docker runtime and native Linux/macOS were not independently exercised in this documentation release. See the [roadmap verification record](roadmap-to-1.0.md).
+
 ## V9.2.0 verified
 
 Architecture documentation is published at package 0.9.2 / product V9.2.0, tag v0.9.2. Docker runtime was not independently validated for this documentation-only phase.
