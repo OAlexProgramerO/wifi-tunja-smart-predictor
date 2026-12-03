@@ -73,8 +73,10 @@ Published as package 0.9.5 / product V9.5.0 at annotated tag `v0.9.5`. Local tes
 ## V10.0.0 final release coverage
 
 - [x] Stable scope, synthetic-data boundary, official-data separation, and public-deployment limitations have English and Spanish checklists.
-- [ ] Version/package consistency, final test/style results, exact-commit CI, and remote tag/release evidence are recorded after publication.
-- [ ] Final validation record and roadmap are marked complete only after remote verification.
+- [x] Version/package consistency, final test/style results, exact-commit CI, and remote tag/release evidence are recorded after publication.
+- [x] Final validation record and roadmap are marked complete after remote verification.
+
+Published as Python/Docker 1.0.0 / product V10.0.0 at annotated tag `v1.0.0`. Full local pytest, Ruff, Black, `pip check`, Compose configuration, editable install, and API health/docs smoke passed. Exact-commit GitHub Actions run 47223380318 passed both jobs, including Linux dependency audit, full tests, Docker startup, API/dashboard/assistant smoke, and persistence across restart. Local pip-audit could not resolve Windows-incompatible `uvloop`; native Docker runtime was not available locally. See the [final validation record](releases/v10.0.0.md). No claim of production security certification or real-world forecast validation is made.
 
 ## V9.2.0 verified
 

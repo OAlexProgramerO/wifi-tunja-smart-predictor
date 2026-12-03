@@ -6,16 +6,16 @@
 
 - [x] The five intermediate releases 0.9.1–0.9.5 are published and documented in `docs/roadmap-to-1.0.md`.
 - [x] The 0.9.5 release-readiness review records the resolved dependency advisory, privacy/security controls, deployment limits, and remaining scope boundaries.
-- [ ] Product, package, Docker, README, changelog, and release record consistently identify V10.0.0 / 1.0.0.
-- [ ] Clean editable package installation succeeds; full `pytest -q`, `ruff check .`, and `black --check .` pass on the release candidate.
-- [ ] The runtime dependency lock passes pip-audit and direct requirements remain within declared `pyproject.toml` ranges.
-- [ ] Compose configuration is valid, and exact-commit CI passes its Docker build/startup, API/dashboard/assistant smoke, and persistent-volume restart checks.
-- [ ] Main and assistant health/API contracts and supported dashboard workflows pass automated or CI smoke coverage.
-- [ ] README and technical-guide Markdown targets resolve; code examples and CLI commands match the tagged implementation.
-- [ ] English and Spanish overview, user, API, security, and release information are equivalent in scope.
-- [ ] Synthetic ML data remains separate from official MinTIC descriptive records; no real-world forecast-validity claim is added.
-- [ ] Public-deployment limitations and remaining evidence gaps are stated plainly.
-- [ ] The annotated tag `v1.0.0`, published GitHub Release, remote branch commit, and final validation record are independently verified.
+- [x] Product, package, Docker, README, changelog, and release record consistently identify V10.0.0 / 1.0.0.
+- [x] Clean editable package installation succeeds; full `pytest -q`, `ruff check .`, and `black --check .` pass on the release candidate.
+- [x] The runtime dependency lock passes pip-audit in exact-commit CI; local `pip check` and dependency compatibility checks pass. Local pip-audit cannot resolve Windows-incompatible `uvloop` from the Linux lock.
+- [x] Compose configuration is valid, and exact-commit CI passes its Docker build/startup, API/dashboard/assistant smoke, and persistent-volume restart checks.
+- [x] Main and assistant health/API contracts and supported dashboard workflows pass automated or CI smoke coverage.
+- [x] README and technical-guide Markdown targets resolve; code examples and CLI commands match the tagged implementation.
+- [x] English and Spanish overview, user, API, security, and release information are equivalent in scope.
+- [x] Synthetic ML data remains separate from official MinTIC descriptive records; no real-world forecast-validity claim is added.
+- [x] Public-deployment limitations and remaining evidence gaps are stated plainly.
+- [x] The annotated tag `v1.0.0`, published GitHub Release, remote branch commit, and final validation record are independently verified.
 
 ## Release scope statement
 

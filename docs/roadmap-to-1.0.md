@@ -9,7 +9,7 @@ The requested mapping is V9.1.0/0.9.1, V9.2.0/0.9.2, V9.3.0/0.9.3, V9.4.0/0.9.4,
 | 0.9.3 | Complete and verified | 0.9.3 / V9.3.0 | Commit `1ab66ab7e3ead9b80a11a234ca281a03e3e9224a`; tag `v0.9.3`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.3); pytest/Ruff/Black passed. |
 | 0.9.4 | Complete and verified | 0.9.4 / V9.4.0 | Commit `310ab3663f8b0da768484906a936db54a691db9f`; tag `v0.9.4`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.4); pytest/Ruff/Black passed. |
 | 0.9.5 | Complete and verified | 0.9.5 / V9.5.0 | Commit `76c3310d182b857dbe33517cffa05aa3a285d736`; tag `v0.9.5`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.5); local and CI pytest/Ruff/Black plus dependency/Docker smoke passed. |
-| 1.0.0 | In progress | 1.0.0 / V10.0.0 | Resolve applicable blockers and verify stable release scope. |
+| 1.0.0 | Complete and verified | 1.0.0 / V10.0.0 | Release commit `f1dcbb3f03dbe844a14a9fdc22d82ad460062c2f`; annotated tag `v1.0.0`; [GitHub Release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v1.0.0); local checks and exact-commit CI 47223380318 passed. |
 
 ## Baseline verification
 
@@ -52,4 +52,12 @@ The synthetic data and ML lifecycle guide, bilingual README updates, changelog, 
 - Local `pytest -q`, `ruff check .`, `black --check .`, `pip check`, dependency-range validation, `docker compose config --quiet`, and Markdown-link checks passed. pip-audit passed after the lock update.
 - GitHub Actions run [47221039007](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/actions/runs/47221039007) passed both jobs, including Docker build/startup, HTTP smoke, and persistence across restart.
 - Annotated tag `v0.9.5` points to CI-tested commit `76c3310d182b857dbe33517cffa05aa3a285d736`. Published release: https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.5.
-- The final 1.0.0 release still needs its own exact-commit validation. Public production deployment and real-world prediction validity remain outside the supported claims.
+- Final 1.0.0 validation is recorded below. Public production deployment and real-world prediction validity remain outside the supported claims.
+
+## 1.0.0 verification record
+
+- Commits: `91a1e6b` stable acceptance checklist and bilingual validation templates; `0b6c75a` V10.0 scope and release documentation; `f1dcbb3` package/Docker 1.0.0 version bump and current-version references.
+- Local `pip install -e . --no-deps`, `pytest -q`, `ruff check .`, `black --check .`, `pip check`, `docker compose config --quiet`, and main/assistant API health and docs smoke checks passed. Markdown link checks and `git diff --check` passed.
+- Local pip-audit could not resolve `uvloop`, which does not build on Windows. Exact-commit Linux CI run [47223380318](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/actions/runs/47223380318) passed both jobs, including pip-audit, Ruff, Black, full pytest, Docker build/startup, API/dashboard/assistant smoke, and persistence after restart. This workstation did not independently run Docker containers.
+- Product/package/Docker versions are V10.0.0 / 1.0.0 / 1.0.0. Annotated tag `v1.0.0` peels to `f1dcbb3f03dbe844a14a9fdc22d82ad460062c2f`; remote `main` matched that release commit when verified. Published release: [V10.0.0](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v1.0.0).
+- Remaining limitations: no public-production security certification; no forecast validation against real public WiFi demand; ML data is synthetic and official MinTIC subscription records remain separate descriptive data; Docker runtime target is Linux x86-64; native Linux/macOS Python workflows were not independently tested on this Windows host.
