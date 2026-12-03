@@ -1,3 +1,11 @@
+## V9.2.0 — Architecture and technical documentation
+
+Documents actual module responsibilities, Compose services and volume permissions, scenario/assistant/ML/official-data request lifecycles, persistence separation, API route groups, error handling, and dependency/configuration sources. Python/Docker package version: 0.9.2.
+
+## V9.2.0 — Documentación técnica y de arquitectura
+
+Describe responsabilidades de módulos, servicios y permisos de volúmenes Compose, ciclos de solicitud, separación de persistencia, grupos de rutas API, errores y fuentes de configuración/dependencias. Versión del paquete Python/Docker: 0.9.2.
+
 ## V9.0.0 — Unified operational overview
 
 Adds an Overview workflow map linking existing scenario analysis, synthetic evaluation, drift, experiment history, and local evidence tools. It preserves existing services and clearly separates official MinTIC descriptive data. Product V9.0.0 maps to Python/Docker 0.9.0.
