@@ -1,3 +1,11 @@
+## V9.3.0 — Synthetic data and ML lifecycle
+
+Documents the generated dataset schema and quality checks, feature and target boundaries, chronological training/evaluation, metrics and interpretation, artifact provenance, experiment evidence, and drift scope. All ML examples remain synthetic and are not evidence of real-world Tunja WiFi forecast validity. Python/Docker package version: 0.9.3.
+
+## V9.3.0 — Datos sintéticos y ciclo de vida ML
+
+Documenta el esquema y control de calidad del dataset generado, límites entre características y objetivos, entrenamiento/evaluación cronológicos, métricas, procedencia de artefactos, evidencia experimental y alcance de la deriva. Los ejemplos ML usan datos sintéticos y no validan pronósticos de WiFi real en Tunja. Versión del paquete Python/Docker: 0.9.3.
+
 ## V9.2.0 — Architecture and technical documentation
 
 Documents actual module responsibilities, Compose services and volume permissions, scenario/assistant/ML/official-data request lifecycles, persistence separation, API route groups, error handling, and dependency/configuration sources. Python/Docker package version: 0.9.2.

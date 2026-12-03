@@ -26,12 +26,10 @@ Before 0.9.1, local `main` was clean at `465f583c8d5a22f95dd8844ef20a3f296fc71b6
 Each phase is recorded only after validation and publication are verified. Docker runtime or external-service checks remain labeled pending when not executed.
 ## 0.9.2 verification record
 
-- Checks: pytest -q, uff check ., lack --check ., and git diff --check passed.
-- Docker runtime was not started during this documentation release; Compose configuration was inspected, not runtime-validated.
-- Publication details pending remote verification.
+- Commits: `f480811` architecture/lifecycle; `9105e87` README links; `7916418` documentation scope; `ebd0c69` package version; `7de0ba1` publication tracker.
+- `pytest -q`, `ruff check .`, `black --check .`, README local-link checks, and `git diff --check` passed. Compose runtime was not executed.
+- Annotated tag `v0.9.2` points to `ebd0c6919b4ee90066a8ffb8816ec0f98c5d06af`; the published [GitHub Release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.2) was verified.
 
-### 0.9.2 verification record
+## 0.9.3 status
 
-- Commits: 480811 architecture/lifecycle; 9105e87 README links; 7916418 documentation scope; bd0c69 version.
-- pytest -q, Ruff, Black, README local-link checks, and git diff --check passed. Compose runtime was not executed.
-- Tag 0.9.2 and [GitHub Release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.2) verified.
+The synthetic data and ML lifecycle guide, bilingual README updates, changelog, documentation checklist, and package/Docker version references are prepared. Validation and publication remain pending until checks and remote release verification complete.

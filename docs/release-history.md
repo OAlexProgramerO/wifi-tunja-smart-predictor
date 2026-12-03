@@ -1,3 +1,11 @@
+## V9.3.0 — Synthetic data and ML lifecycle
+
+Adds an implementation-based guide to synthetic generation, schema and validation, feature/target separation, chronological training and evaluation, metrics, artifact provenance, experiments, and drift boundaries. It makes no claim of real-world forecast validity. Python/Docker package version: 0.9.3.
+
+## V9.3.0 — Datos sintéticos y ciclo de vida ML
+
+Agrega una guía basada en la implementación sobre generación sintética, esquema y validación, separación de características/objetivos, entrenamiento y evaluación cronológicos, métricas, procedencia, experimentos y límites del análisis de deriva. No afirma validez de pronóstico en el mundo real. Versión del paquete Python/Docker: 0.9.3.
+
 ## V9.2.0 — Architecture and technical documentation
 
 Documents actual module responsibilities, Compose services and volume permissions, scenario/assistant/ML/official-data request lifecycles, persistence separation, API route groups, error handling, and dependency/configuration sources. Python/Docker package version: 0.9.2.
