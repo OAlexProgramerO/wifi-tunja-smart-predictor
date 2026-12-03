@@ -1,6 +1,6 @@
 # System architecture
 
-Product V9.2.0 / package 0.9.2 supplements the [V9 overview proposal](v9-architecture-proposal.md) with implementation-level component and lifecycle details.
+Originally introduced for product V9.2.0 / package 0.9.2, this guide documents the implementation-level architecture retained by V10.0.0 / package 1.0.0. It supplements the [V9 overview proposal](v9-architecture-proposal.md); the diagrams describe the current code and data boundaries, not a new architecture introduced by the stable-version bump.
 
 V9.0 integrates existing workflows through the Overview navigation map; domain services, databases, and API contracts remain independent. See the [V9 architecture proposal](v9-architecture-proposal.md) for the scope and data-boundary rationale.
 

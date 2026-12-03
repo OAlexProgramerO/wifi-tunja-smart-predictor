@@ -1,4 +1,4 @@
-# WiFi Tunja Smart Predictor — V9.5.0
+# WiFi Tunja Smart Predictor — V10.0.0
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
@@ -16,11 +16,14 @@ Read this in [Español](README.es.md)
 - [Synthetic data and ML lifecycle](docs/ml-lifecycle.md)
 - [User guide](docs/user-guide.md) · [API reference](docs/api.md) · [Deployment](docs/deployment.md)
 - [V9.5 release readiness](docs/release-readiness.md)
+- [Stable release checklist](docs/stable-release-checklist.md) · [Final validation record](docs/releases/v10.0.0.md)
 - [Installation and Docker](#docker-quick-start) · [Troubleshooting](#40-troubleshooting-and-support)
 - [Release catalog](docs/release-history.md) · [Glossary](docs/glossary.md) · [Coverage checklist](docs/documentation-checklist.md)
 - [Roadmap to stable 1.0.0](docs/roadmap-to-1.0.md)
 
-**Current version:** Product V9.5.0; Python package and Docker image `0.9.5`. Start with the [user guide](docs/user-guide.md), then see the [V9 architecture proposal](docs/v9-architecture-proposal.md), [architecture guide](docs/architecture.md), [synthetic data and ML lifecycle](docs/ml-lifecycle.md), [API reference](docs/api.md), [deployment](docs/deployment.md), [evaluation audit trail guide](docs/evaluation-audit-trail.md), [audit evidence export and offline verification guide](docs/evaluation-audit-export.md), [synthetic drift monitoring guide](docs/synthetic-drift-monitoring.md), [experiment orchestration guide](docs/experiment-orchestration.md), [advanced experiment comparison guide](docs/experiment-comparison.md), [automated evaluation gates guide](docs/experiment-evaluation-gates.md), [reusable evaluation policy guide](docs/evaluation-policy-registry.md), [ML artifact inventory guide](docs/model-artifact-inventory.md), [model run comparison guide](docs/model-run-comparison.md), [release-readiness review](docs/release-readiness.md), and [release history](docs/release-history.md).
+**Current version:** Product V10.0.0; Python package and Docker image `1.0.0`. Start with the [user guide](docs/user-guide.md), then see the [V9 architecture proposal](docs/v9-architecture-proposal.md), [architecture guide](docs/architecture.md), [synthetic data and ML lifecycle](docs/ml-lifecycle.md), [API reference](docs/api.md), [deployment](docs/deployment.md), [evaluation audit trail guide](docs/evaluation-audit-trail.md), [audit evidence export and offline verification guide](docs/evaluation-audit-export.md), [synthetic drift monitoring guide](docs/synthetic-drift-monitoring.md), [experiment orchestration guide](docs/experiment-orchestration.md), [advanced experiment comparison guide](docs/experiment-comparison.md), [automated evaluation gates guide](docs/experiment-evaluation-gates.md), [reusable evaluation policy guide](docs/evaluation-policy-registry.md), [ML artifact inventory guide](docs/model-artifact-inventory.md), [model run comparison guide](docs/model-run-comparison.md), [release-readiness review](docs/release-readiness.md), [stable release checklist](docs/stable-release-checklist.md), and [release history](docs/release-history.md).
+
+V10.0.0 is the first stable software release for the documented synthetic-data portfolio scope. The release process and interfaces are versioned; that status does not certify production security or validate predictions against real public WiFi demand.
 
 V9.5.0 records a code-based release-readiness review and resolves the pinned OpenTelemetry advisory found during dependency scanning. It lists the checks required before 1.0.0 and separates local portfolio scope from public production deployment requirements.
 

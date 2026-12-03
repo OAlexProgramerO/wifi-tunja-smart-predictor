@@ -1,3 +1,11 @@
+## V10.0.0 — Stable portfolio release
+
+Packages the documented portfolio software as 1.0.0 after completion of the 0.9.x roadmap. The release includes final acceptance and limitation records; it adds no new prediction behavior. Stability is not production security certification or evidence of real-world accuracy. ML uses synthetic data only; official MinTIC fixed-internet subscriptions remain separate descriptive data. Python/Docker package version: 1.0.0.
+
+## V10.0.0 — Release estable de portafolio
+
+Empaqueta el software documentado como 1.0.0 tras completar la hoja de ruta 0.9.x. Incluye registros finales de aceptación y limitaciones; no agrega comportamiento predictivo. Estabilidad no significa certificación de seguridad productiva ni prueba de precisión real. ML usa datos sintéticos y las suscripciones MinTIC permanecen separadas y descriptivas. Versión del paquete Python/Docker: 1.0.0.
+
 ## V9.5.0 — Quality, security, and stable-release readiness
 
 Adds a bilingual readiness review and 1.0.0 release gates covering API/privacy controls, upload/export boundaries, pinned dependency evidence, CI, platform limits, and unresolved deployment/scientific scope. Updates the vulnerable locked `opentelemetry-api` package to 1.45.2; pip-audit then reported no known runtime-lock vulnerabilities. Local Compose configuration passed; local Docker runtime is unavailable and exact-commit CI evidence is required. Python/Docker package version: 0.9.5.

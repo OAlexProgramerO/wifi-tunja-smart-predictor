@@ -9,7 +9,7 @@ The requested mapping is V9.1.0/0.9.1, V9.2.0/0.9.2, V9.3.0/0.9.3, V9.4.0/0.9.4,
 | 0.9.3 | Complete and verified | 0.9.3 / V9.3.0 | Commit `1ab66ab7e3ead9b80a11a234ca281a03e3e9224a`; tag `v0.9.3`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.3); pytest/Ruff/Black passed. |
 | 0.9.4 | Complete and verified | 0.9.4 / V9.4.0 | Commit `310ab3663f8b0da768484906a936db54a691db9f`; tag `v0.9.4`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.4); pytest/Ruff/Black passed. |
 | 0.9.5 | Complete and verified | 0.9.5 / V9.5.0 | Commit `76c3310d182b857dbe33517cffa05aa3a285d736`; tag `v0.9.5`; [release](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.5); local and CI pytest/Ruff/Black plus dependency/Docker smoke passed. |
-| 1.0.0 | Pending | 1.0.0 / V10.0.0 | Resolve blockers and verify stable release scope. |
+| 1.0.0 | In progress | 1.0.0 / V10.0.0 | Resolve applicable blockers and verify stable release scope. |
 
 ## Baseline verification
 
