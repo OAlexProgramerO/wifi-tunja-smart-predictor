@@ -56,7 +56,12 @@ V8.12.0 agrega el comando offline y de solo lectura `history check`. Compara el 
 V8.13.0 agrega snapshots inmutables y agregados del historial de verificaciones en el SQLite existente. Cree uno con `python scripts/verify_audit_export.py history snapshot --store historial.sqlite --result VALID`; liste con `history snapshots list`, consulte con `history snapshots show ID` o compare alcances compatibles con `history snapshots compare ID_ANTERIOR ID_NUEVO`. Las lecturas validan digests SHA-256 canónicos y los snapshots malformados generan un error explícito. Los digests solo detectan inconsistencias locales; no prueban autenticidad ni almacenamiento invulnerable. Consulte la [guía de exportación de auditoría](docs/evaluation-audit-export.es.md).
 V8.14.0 agrega diagnósticos de solo lectura del catálogo, con conteos de validación y esquemas, rango UTC de creación, hallazgos privados y vista previa de antigüedad sin modificaciones. Ejemplo: `python scripts/verify_audit_export.py history snapshots diagnostics --store historial.sqlite --older-than-days 90`. El diagnóstico no modifica el almacén ni prueba autenticidad del digest; consulte la [guía de exportación](docs/evaluation-audit-export.es.md).
 V8.15.0 agrega exportación JSON/CSV determinista de diagnósticos. JSON sigue como predeterminado; CSV usa columnas y filas escalares estables. Los archivos solo se crean si no existen y los diagnósticos no cambian SQLite. Consulte la [guía de exportación](docs/evaluation-audit-export.es.md).
-V8.17.0 reforzó la compatibilidad de informes offline con códigos estructurados y errores seguros. V9.0.0 agrega salida de comparación CSV y Markdown, manteniendo JSON como predeterminado. Consulte la [guía de exportación](docs/evaluation-audit-export.es.md).
+
+V8.16.0 agrega comparación offline de diagnósticos exportados en JSON o CSV, con hallazgos de compatibilidad y diferencias por campo; no consulta SQLite ni la red.
+
+V8.17.0 refuerza la comparación de informes offline con hallazgos de compatibilidad estructurados y errores de entrada más seguros. V8.18.0 agrega salidas CSV y Markdown estables, conservando JSON como predeterminado. V8.19.0 agrega un flujo acotado en el dashboard para comparar informes locales y descargarlos. El contenido cargado no se persiste ni se envía a servicios externos. Consulte la [guía de exportación](docs/evaluation-audit-export.es.md).
+
+V9.0.0 integra un panel local acotado de comparación con filtros y descargas. Conserva los flujos existentes y mantiene los datos descriptivos oficiales MinTIC separados de los datos sintéticos de modelos.
 
 
 
@@ -170,11 +175,11 @@ Model Performance presenta el [informe de diagnóstico versionado](docs/model-di
 
 ## 11. Dashboard
 
-Ejecute `streamlit run app/dashboard.py`. Incluye diez secciones, escenarios por ubicación/hora, mapa de AP sintéticos, historial de experimentos y asistente determinista. No presenta telemetría en vivo.
+Ejecute `streamlit run app/dashboard.py`. Incluye 13 páginas, escenarios por ubicación/hora, mapa de AP sintéticos, historial y orquestación de experimentos, inteligencia de conectividad oficial y asistente determinista. No presenta telemetría en vivo.
 
 ## 12. API
 
-Ejecute `uvicorn api.main:app --reload`; Swagger: [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). Endpoints: `GET /health`, `GET /model-info`, `POST /predict`. Consulte [contratos](docs/api.md).
+Ejecute `uvicorn api.main:app --reload --port 8000` y abra [Swagger UI](http://127.0.0.1:8000/docs). La API principal conserva `GET /health`, `GET /model-info` y `POST /predict`, y agrega `GET /locations` y `POST /scenario/predict`. Inicie por separado el asistente determinista en el puerto 8001. Consulte la [documentación API en español](docs/api.es.md).
 
 ## 13. Estructura
 

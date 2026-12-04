@@ -67,7 +67,7 @@ Mantenga las dos API activas al usar predicciones de escenarios o chat. `python 
 | Overview | Alcance, disponibilidad de artefactos actuales y enlaces a flujos principales. |
 | Live Scenario | Envía un escenario sintético de ubicación/tiempo a la API principal y muestra clasificación, estimación de conexiones, explicación y trazabilidad. |
 | Demand Explorer | Filtra y resume observaciones generadas por hora, demanda, zona y campos admitidos. |
-| Geographic Analysis | Explora ubicaciones simuladas y patrones por zona; las coordenadas no representan un inventario oficial de AP. |
+| Geospatial Intelligence | Explora ubicaciones simuladas y patrones por zona; las coordenadas no representan un inventario oficial de AP. |
 | Scenario Workbench | Compara un caso base con supuestos acotados de capacidad para zonas sintéticas. |
 | Network Analysis | Inspecciona indicadores de red generados; no son telemetría en vivo. |
 | Model Performance | Consulta resúmenes guardados de evaluación de clasificación/regresión y límites de datos sintéticos. |

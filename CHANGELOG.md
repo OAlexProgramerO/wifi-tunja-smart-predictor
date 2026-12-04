@@ -38,6 +38,14 @@ Documents actual module responsibilities, Compose services and volume permission
 
 Describe responsabilidades de módulos, servicios y permisos de volúmenes Compose, ciclos de solicitud, separación de persistencia, grupos de rutas API, errores y fuentes de configuración/dependencias. Versión del paquete Python/Docker: 0.9.2.
 
+## V9.1.0 — Complete bilingual documentation
+
+Expands both READMEs with audience, purpose, feature workflows, data boundaries, operations, privacy limits, troubleshooting, and navigation. Adds a 56-tag evidence-based catalog, bilingual glossary, and documentation coverage checklist. Python/Docker package version: 0.9.1.
+
+## V9.1.0 — Documentación bilingüe completa
+
+Amplía ambos README con audiencia, propósito, flujos funcionales, límites de datos, operación, privacidad, solución de problemas y navegación. Agrega un catálogo basado en evidencia de 56 tags, glosario bilingüe y lista de cobertura documental. Versión del paquete Python/Docker: 0.9.1.
+
 ## V9.0.0 — Unified operational overview
 
 Adds an Overview workflow map linking existing scenario analysis, synthetic evaluation, drift, experiment history, and local evidence tools. It preserves existing services and clearly separates official MinTIC descriptive data. Product V9.0.0 maps to Python/Docker 0.9.0.
@@ -83,14 +91,6 @@ Adds deterministic JSON and normalized CSV export for existing read-only snapsho
 ## V8.15.0 — Exportación del informe de diagnóstico de snapshots
 
 Agrega exportación determinista JSON y CSV normalizado para los diagnósticos existentes de solo lectura, hacia salida estándar o un archivo nuevo. No sobrescribe archivos; CSV usa columnas escalares y filas estables. La exportación reutiliza el cálculo existente y no modifica SQLite. V8.15.0 corresponde a Python/Docker 0.8.15.
-
-## V8.14.0 — Verification snapshot storage diagnostics
-
-Adds a read-only history snapshots diagnostics CLI report using the existing snapshot validator and canonical digest. It reports validation/schema counts, available UTC creation range, privacy-safe findings, and an optional non-destructive age preview. Missing catalogs are distinguished from empty catalogs; local digest validity does not imply authenticity. Product V8.14.0 maps to Python/Docker 0.8.14.
-
-## V8.14.0 — Diagnósticos del almacenamiento de snapshots de verificación
-
-Agrega el informe CLI de solo lectura history snapshots diagnostics, reutilizando el validador de snapshots y el digest canónico existentes. Informa conteos de validación/esquema, rango UTC disponible, hallazgos privados y una vista previa de antigüedad no destructiva. Distingue catálogos ausentes de catálogos vacíos; un digest local válido no implica autenticidad. V8.14.0 corresponde a Python/Docker 0.8.14.
 
 ## V8.14.0 — Verification snapshot storage diagnostics
 
@@ -602,17 +602,3 @@ Improves experiment comparison interpretation and history navigation while prese
 - Streamlit dashboard
 - Automated tests
 - Technical documentation
-## V8.17.0 — Diagnostics comparison reliability
-
-Strengthens offline diagnostics report comparison with structured compatibility findings, field-level reason codes, and safer read errors that do not reveal local paths. JSON and CSV comparisons remain read-only and deterministic. Product V8.17.0 maps to Python/Docker 0.8.17.
-
-## V8.17.0 — Confiabilidad de comparación de diagnósticos
-
-Refuerza la comparación offline con hallazgos estructurados de compatibilidad, códigos de motivo por campo y errores de lectura que no revelan rutas locales. La comparación JSON/CSV sigue siendo determinista y de solo lectura. V8.17.0 corresponde a Python/Docker 0.8.17.
-## V9.1.0 — Complete bilingual documentation
-
-Expands both READMEs with audience, purpose, feature workflows, data boundaries, operations, privacy limits, troubleshooting, and navigation. Adds a 56-tag evidence-based catalog, bilingual glossary, and documentation coverage checklist. Python/Docker package version: 0.9.1.
-
-## V9.1.0 — Documentación bilingüe completa
-
-Amplía ambos README con audiencia, propósito, flujos funcionales, límites de datos, operación, privacidad, solución de problemas y navegación. Agrega un catálogo basado en evidencia de 56 tags, glosario bilingüe y lista de cobertura documental. Versión del paquete Python/Docker: 0.9.1.

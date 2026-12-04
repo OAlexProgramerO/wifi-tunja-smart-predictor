@@ -67,7 +67,7 @@ Keep both API processes available while using dashboard scenarios and chat. `pyt
 | Overview | Project scope, current artifact readiness, and links into the main workflows. |
 | Live Scenario | Submit a synthetic location/time scenario to the main API and inspect classification, connection estimate, explanation, and traceability. |
 | Demand Explorer | Filter and summarize generated observations by time, demand, zone, or other supported fields. |
-| Geographic Analysis | Explore simulated locations and zone-level patterns; coordinates and place labels are not an official AP inventory. |
+| Geospatial Intelligence | Explore simulated locations and zone-level patterns; coordinates and place labels are not an official AP inventory. |
 | Scenario Workbench | Compare a baseline with bounded what-if assumptions for synthetic zones and capacity. |
 | Network Analysis | Inspect generated network indicators and their relationship to the synthetic scenarios; this is not live telemetry. |
 | Model Performance | Review saved classification/regression evaluation summaries and synthetic-data limitations. |

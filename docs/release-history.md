@@ -109,6 +109,19 @@ This catalog covers every Git tag present at the V9.0.0 baseline. Commit subject
 | `v8.19.0` | `e8c32e9ab20c` | 2026-12-02 | chore: bump version to 0.8.19 | [2026-12-02](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v8.19.0) |
 | `v9.0.0` | `465f583c8d5a` | 2026-12-02 | chore: bump version to 0.9.0 | [2026-12-02](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v9.0.0) |
 
+## Tags added after the V9.0.0 catalog baseline (audited 2026-12-04)
+
+The original 56-row catalog above is a historical snapshot at the V9.0.0 baseline. Six roadmap tags were added afterward. The repository now has 62 tags; each tag below has a matching published GitHub Release. These entries use the peeled tag commit and its subject as Git evidence.
+
+| Tag | Peeled commit | Commit date | Commit subject | GitHub Release |
+| --- | --- | --- | --- | --- |
+| `v0.9.1` | `f6ece6a471b1` | 2026-12-03 | chore: bump package version to 0.9.1 | [V9.1.0](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.1) |
+| `v0.9.2` | `ebd0c6919b4e` | 2026-12-03 | chore: bump package version to 0.9.2 | [V9.2.0](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.2) |
+| `v0.9.3` | `1ab66ab7e3ea` | 2026-12-03 | chore: bump package version to 0.9.3 | [V9.3.0](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.3) |
+| `v0.9.4` | `310ab3663f8b` | 2026-12-03 | chore: bump package version to 0.9.4 | [V9.4.0](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.4) |
+| `v0.9.5` | `76c3310d182b` | 2026-12-03 | chore: bump package version to 0.9.5 | [V9.5.0](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v0.9.5) |
+| `v1.0.0` | `f1dcbb3f03db` | 2026-12-03 | chore: bump package and Docker to 1.0.0 | [V10.0.0](https://github.com/OAlexProgramerO/wifi-tunja-smart-predictor/releases/tag/v1.0.0) |
+
 ### Evidence-based milestones
 
 - **V3 foundation:** assistant, dashboard awareness, historical analysis, security, observability, and deployment improvements appear in annotated tag subjects.
@@ -119,7 +132,7 @@ This catalog covers every Git tag present at the V9.0.0 baseline. Commit subject
 - **V9:** Overview navigation connects existing workflows while preserving data separation.
 
 
-# Release history and V4.0 readiness
+# Release history and historical tag audit
 
 ## V8.12.0 — Verification history summary integrity checks
 

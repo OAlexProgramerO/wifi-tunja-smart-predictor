@@ -61,7 +61,12 @@ V8.12.0 adds the offline, read-only `history check` command. It compares the sum
 V8.13.0 adds immutable, aggregate-only verification-history summary snapshots in the existing SQLite store. Create one with `python scripts/verify_audit_export.py history snapshot --store history.sqlite --result VALID`; list with `history snapshots list`, inspect with `history snapshots show ID`, or compare compatible scopes with `history snapshots compare OLD_ID NEW_ID`. Reads validate canonical SHA-256 digests and malformed snapshots fail explicitly. Digests detect local consistency issues only; they do not prove authenticity or tamper-proof storage. See the [audit export guide](docs/evaluation-audit-export.md).
 V8.14.0 adds read-only diagnostics for the snapshot catalog, with validation counts, schema-version counts, UTC creation range, privacy-safe findings, and an optional non-destructive age preview. Example: `python scripts/verify_audit_export.py history snapshots diagnostics --store history.sqlite --older-than-days 90`. Diagnostics do not modify storage or establish digest authenticity; see the [audit export guide](docs/evaluation-audit-export.md).
 V8.15.0 adds deterministic JSON/CSV export for snapshot diagnostics. JSON remains the default; CSV uses stable scalar columns and rows. Output files are created only when absent, and diagnostics do not change SQLite. See the [audit export guide](docs/evaluation-audit-export.md).
-V8.17 strengthened offline report validation; V8.18 added CSV and Markdown output; V9.0 integrates a bounded local comparison panel with filters and downloads. Uploaded content is not persisted or sent externally. See the [audit export guide](docs/evaluation-audit-export.md).
+
+V8.16.0 adds offline comparison of exported snapshot diagnostics in JSON or CSV, with compatibility findings and field-level differences; it does not access SQLite or the network.
+
+V8.17.0 strengthens offline report comparison with structured compatibility findings and safer input errors. V8.18.0 adds stable CSV and Markdown output while retaining JSON as the default. V8.19.0 adds a bounded dashboard workflow for local report comparison and downloads. Uploaded content is not persisted or sent to external services. See the [audit export guide](docs/evaluation-audit-export.md).
+
+V9.0.0 integrates a bounded local comparison panel with filters and downloads. It preserves existing workflows and keeps official MinTIC descriptive data separate from synthetic model data.
 
 
 
@@ -113,7 +118,7 @@ The project explores how an hourly WiFi demand classification system can be stru
 - Dashboard-aware assistant explanations for the dashboard sections, current scenario results, indicators, and model metrics in English and Spanish.
 - Historical demand analysis in English and Spanish, including zone comparisons, HIGH-demand rates, peak hours/weekdays, time-of-day comparisons, and supported monthly change summaries.
 - Official MinTIC fixed-access ingestion, provenance-preserving local snapshots, and municipality-level Tunja descriptive analytics, separate from the synthetic dashboard and models.
-- Twelve dashboard sections, including Real Connectivity Intelligence, alongside the existing synthetic workflows.
+- Thirteen dashboard pages, including Real Connectivity Intelligence, alongside the existing synthetic workflows.
 - Reproducible capacity-planning experiments with SQLite persistence, deterministic budget allocation, paginated API history, and JSON/Markdown exports.
 - Geospatial Intelligence filters and summarizes generated historical observations by inclusive date range, zone, hour, weekday, and demand class, with an offline synthetic access-point map.
 - Scenario Workbench compares fixed model demand predictions against baseline and alternative capacity/budget assumptions, persists reproducible records, and exports scenario-aware reports.
@@ -178,7 +183,7 @@ Model Performance presents the versioned [diagnostics report](docs/model-diagnos
 
 ## 11. Dashboard
 
-Run `streamlit run app/dashboard.py`. The ten pages include location/time scenario prediction, experiment history and deterministic assistant chat. Geographic points are simulated. Predictions are estimates from synthetic data, not live telemetry; local sensitivity summaries are not causal explanations.
+Run `streamlit run app/dashboard.py`. The 13 pages include location/time scenario prediction, experiment history, experiment orchestration, official connectivity intelligence, and deterministic assistant chat. Geographic points are simulated. Predictions are estimates from synthetic data, not live telemetry; local sensitivity summaries are not causal explanations.
 
 ## 12. API
 
